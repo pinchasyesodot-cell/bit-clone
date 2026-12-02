@@ -36,6 +36,7 @@ class RabbitMQConfig {
         const connection = await amqp.connect(config.RABBITMQ_URI);
         this.closing = false;
         this.connection = connection;
+        logger.info("Connected to RabbitMQ successfully");
         connection.on("error", (error: unknown) =>
             logger.error("RabbitMQ connection error", { error: errorMessage(error) })
         );
@@ -179,6 +180,7 @@ class RabbitMQConfig {
             void this.trackInFlight(this.handleMessage(channel, msg, callback));
         });
         this.consumerTag = consumerTag;
+        logger.info("Consuming messages", { queue: queueName });
     };
 
     private trackInFlight = async (work: Promise<void>): Promise<void> => {
