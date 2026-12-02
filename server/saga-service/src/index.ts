@@ -10,6 +10,7 @@ import { errorMessage } from "./utils/errorMessage.js";
 
 try {
     await database.connect();
+    await rabbitMQConfig.connect();
     const app = server.listen(config.PORT, () => {
         logger.info(`Server is running on port ${config.PORT}`);
     });

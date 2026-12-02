@@ -24,7 +24,7 @@ class RabbitMQConfig {
     private inFlight = new Set<Promise<void>>();
     private closing = false;
 
-    private connect = async (): Promise<amqp.ChannelModel> => {
+    public connect = async (): Promise<amqp.ChannelModel> => {
         this.connecting ??= this.openConnection().catch((error: unknown) => {
             this.connecting = null;
             throw error;

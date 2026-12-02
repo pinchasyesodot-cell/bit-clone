@@ -7,6 +7,7 @@ const calls: string[] = [];
 const mockListen = jest.fn<(port: number, onListening: () => void) => HttpServer>();
 const mockDbConnect = jest.fn<() => Promise<void>>();
 const mockDbDisconnect = jest.fn<() => Promise<void>>();
+const mockRabbitConnect = jest.fn<() => Promise<void>>();
 const mockRabbitClose = jest.fn<() => Promise<void>>();
 const mockSocketInit = jest.fn<(server: HttpServer) => void>();
 const mockSocketClose = jest.fn<() => Promise<void>>();
@@ -27,7 +28,12 @@ jest.unstable_mockModule("../src/config/db.js", () => ({
     default: { connect: mockDbConnect, disconnect: mockDbDisconnect, isConnected: jest.fn() },
 }));
 jest.unstable_mockModule("../src/config/rabbitmq.js", () => ({
-    rabbitMQConfig: { close: mockRabbitClose, consumeMessages: jest.fn(), publishMessage: jest.fn() },
+    rabbitMQConfig: {
+        connect: mockRabbitConnect,
+        close: mockRabbitClose,
+        consumeMessages: jest.fn(),
+        publishMessage: jest.fn(),
+    },
 }));
 jest.unstable_mockModule("../src/service/socket.service.js", () => ({
     default: { initSocket: mockSocketInit, close: mockSocketClose, emitToUser: jest.fn() },
@@ -64,6 +70,8 @@ describe("starting the saga service", () => {
 
     beforeAll(async () => {
         mockDbConnect.mockImplementation(record("database connects"));
+        mockDbConnect.mockImplementation(record("database connects"));
+        mockRabbitConnect.mockImplementation(record("rabbitmq connects"));
         mockListen.mockImplementation((_port, onListening) => {
             calls.push("listens");
             onListening();
@@ -90,8 +98,14 @@ describe("starting the saga service", () => {
         }
     });
 
-    it("connects the database first, then listens, then starts the websocket and RabbitMQ", () => {
-        expect(startup).toEqual(["database connects", "listens", "websocket starts", "starts reading RabbitMQ"]);
+    it("connects the database and RabbitMQ, then listens, starts the websocket and only then reads RabbitMQ", () => {
+        expect(startup).toEqual([
+            "database connects",
+            "rabbitmq connects",
+            "listens",
+            "websocket starts",
+            "starts reading RabbitMQ",
+        ]);
         expect(listenArgs[0]).toBe(4005);
         expect(socketInitArgs[0]).toBe(fakeHttpServer);
     });
