@@ -86,6 +86,14 @@ export class SagaManager {
         socketIo.emitToUser(saga.senderId, STATUS_EVENTS[saga.status], saga);
     };
 
+    private static ignoreStale = (
+        type: "DEBIT_RESPONSE" | "CREDIT_RESPONSE" | "REFUND_RESPONSE",
+        sagaId: string,
+        success: boolean
+    ): void => {
+        logger.warn("Ignoring stale response", { type, sagaId, success });
+    };
+
     static handleTimeouts = async (): Promise<void> => {
         if (this.isProcessing) return;
 
@@ -129,7 +137,7 @@ export class SagaManager {
 
         for (const saga of waiting) {
             try {
-                logger.warn(`No answer to the refund of saga ${saga.sagaId}, sending it again`);
+                logger.warn("No answer to the refund, sending it again", { sagaId: saga.sagaId });
                 await rabbitMQConfig.publishMessage("refund_queue", { type: "REFUND_COMMAND", payload: saga });
                 await SagaRepository.refreshUpdatedAt(saga.sagaId, SagaStatus.COMPENSATING);
             } catch (error) {
@@ -183,7 +191,7 @@ export class SagaManager {
         if (!success) {
             const saga = await SagaRepository.transition(sagaId, [SagaStatus.PENDING], SagaStatus.FAILED);
             if (!saga) {
-                logger.warn(`Ignoring stale DEBIT_RESPONSE (failure) for ${sagaId}`);
+                this.ignoreStale("DEBIT_RESPONSE", sagaId, success);
                 return;
             }
 
@@ -193,7 +201,7 @@ export class SagaManager {
 
         const saga = await SagaRepository.transition(sagaId, [SagaStatus.PENDING], SagaStatus.PROCESSING);
         if (!saga) {
-            logger.warn(`Ignoring stale DEBIT_RESPONSE for ${sagaId}`);
+            this.ignoreStale("DEBIT_RESPONSE", sagaId, success);
             return;
         }
 
@@ -205,7 +213,7 @@ export class SagaManager {
         if (!success) {
             const saga = await SagaRepository.transition(sagaId, [SagaStatus.PROCESSING], SagaStatus.COMPENSATING);
             if (!saga) {
-                logger.warn(`Ignoring stale CREDIT_RESPONSE for ${sagaId}`);
+                this.ignoreStale("CREDIT_RESPONSE", sagaId, success);
                 return;
             }
 
@@ -225,7 +233,7 @@ export class SagaManager {
         );
 
         if (!saga) {
-            logger.warn(`Ignoring stale CREDIT_RESPONSE for ${sagaId}`);
+            this.ignoreStale("CREDIT_RESPONSE", sagaId, success);
             return;
         }
 
@@ -236,7 +244,7 @@ export class SagaManager {
         if (success) {
             const saga = await SagaRepository.transition(sagaId, [SagaStatus.COMPENSATING], SagaStatus.FAILED);
             if (!saga) {
-                logger.warn(`Ignoring stale Refund_RESPONSE for ${sagaId}`);
+                this.ignoreStale("REFUND_RESPONSE", sagaId, success);
                 return;
             }
 
@@ -248,7 +256,7 @@ export class SagaManager {
             const saga = await SagaRepository.transition(sagaId, [SagaStatus.COMPENSATING], SagaStatus.COMPLETED);
 
             if (!saga) {
-                logger.warn(`Ignoring stale Refund_RESPONSE for ${sagaId}`);
+                this.ignoreStale("REFUND_RESPONSE", sagaId, success);
                 return;
             }
 
@@ -256,8 +264,9 @@ export class SagaManager {
             return;
         }
 
-        logger.error(
-            `Refund of ${sagaId} failed (${error ?? "no reason given"}); it stays COMPENSATING and is sent again`
-        );
+        logger.error("Refund failed, it stays COMPENSATING and is sent again", {
+            sagaId,
+            error: error ?? "no reason given",
+        });
     };
 }
