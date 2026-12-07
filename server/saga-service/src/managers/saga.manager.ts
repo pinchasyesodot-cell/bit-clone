@@ -17,6 +17,13 @@ import { validateMessage } from "../validations/validateMessage.js";
 import { sagaResponseSchema } from "../validations/sagaResponse.validation.js";
 import { errorMessage } from "../utils/errorMessage.js";
 
+const STATUS_EVENTS = {
+    [SagaStatus.PROCESSING]: "saga:processing",
+    [SagaStatus.COMPENSATING]: "saga:compensating",
+    [SagaStatus.COMPLETED]: "saga:completed",
+    [SagaStatus.FAILED]: "saga:failed",
+} as const;
+
 export class SagaManager {
     static isProcessing = false;
     static SAGA_TIMEOUT_MS = 10000;
@@ -72,6 +79,12 @@ export class SagaManager {
         return { saga: existing, created: false };
     };
 
+    private static announce = (saga: Saga): void => {
+        logger.info("Saga status changed", { sagaId: saga.sagaId, status: saga.status });
+        if (saga.status === SagaStatus.PENDING) return;
+        socketIo.emitToUser(saga.senderId, STATUS_EVENTS[saga.status], saga);
+    };
+
     static handleTimeouts = async (): Promise<void> => {
         if (this.isProcessing) return;
 
@@ -125,19 +138,10 @@ export class SagaManager {
         const update = await SagaRepository.transition(saga.sagaId, open, nextStatus);
         if (!update) return;
 
-        switch (nextStatus) {
-            case SagaStatus.COMPLETED:
-                socketIo.emitToUser(update.senderId, "saga:completed", update);
-                break;
-
-            case SagaStatus.FAILED:
-                socketIo.emitToUser(update.senderId, "saga:failed", update);
-                break;
-
-            case SagaStatus.COMPENSATING:
-                await rabbitMQConfig.publishMessage("refund_queue", { type: "REFUND_COMMAND", payload: update });
-                socketIo.emitToUser(update.senderId, "saga:compensating", update);
+        if (nextStatus === SagaStatus.COMPENSATING) {
+            await rabbitMQConfig.publishMessage("refund_queue", { type: "REFUND_COMMAND", payload: update });
         }
+        this.announce(update);
     };
 
     static consumeSagaMessages = async (): Promise<void> => {
@@ -169,7 +173,7 @@ export class SagaManager {
                 return;
             }
 
-            socketIo.emitToUser(saga.senderId, "saga:failed", saga);
+            this.announce(saga);
             return;
         }
 
@@ -180,7 +184,7 @@ export class SagaManager {
         }
 
         await rabbitMQConfig.publishMessage("credit_queue", { type: "CREDIT_COMMAND", payload: saga });
-        socketIo.emitToUser(saga.senderId, "saga:processing", saga);
+        this.announce(saga);
     };
 
     private static handleCreditResponse = async (sagaId: string, success: boolean): Promise<void> => {
@@ -196,7 +200,7 @@ export class SagaManager {
                 payload: saga,
             });
 
-            socketIo.emitToUser(saga.senderId, "saga:compensating", saga);
+            this.announce(saga);
             return;
         }
 
@@ -211,7 +215,7 @@ export class SagaManager {
             return;
         }
 
-        socketIo.emitToUser(saga.senderId, "saga:completed", saga);
+        this.announce(saga);
     };
 
     private static handleRefundResponse = async (sagaId: string, success: boolean, error?: string): Promise<void> => {
@@ -222,7 +226,7 @@ export class SagaManager {
                 return;
             }
 
-            socketIo.emitToUser(saga.senderId, "saga:failed", saga);
+            this.announce(saga);
             return;
         }
 
@@ -234,7 +238,7 @@ export class SagaManager {
                 return;
             }
 
-            socketIo.emitToUser(saga.senderId, "saga:completed", saga);
+            this.announce(saga);
             return;
         }
 

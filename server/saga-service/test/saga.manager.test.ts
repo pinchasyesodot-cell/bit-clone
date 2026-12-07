@@ -19,6 +19,7 @@ const mockFindUnconfirmedRefunds = jest.fn<(cutoff: Date) => Promise<Saga[]>>();
 const mockRefreshUpdatedAt = jest.fn<(sagaId: string, status: SagaStatus) => Promise<Saga | null>>();
 const mockEmit = jest.fn<(userId: string, event: string, data: unknown) => void>();
 const mockAccountsGet = jest.fn<(url: string) => Promise<{ data: AccountsSagaState }>>();
+const mockLogger = { info: jest.fn(), warn: jest.fn(), error: jest.fn() };
 
 jest.unstable_mockModule("../src/config/rabbitmq.js", () => ({
     rabbitMQConfig: { publishMessage: mockPublish, consumeMessages: mockConsume },
@@ -39,7 +40,7 @@ jest.unstable_mockModule("../src/api/base.api.js", () => ({
     api: { get: mockAccountsGet },
 }));
 jest.unstable_mockModule("../src/utils/logger.js", () => ({
-    logger: { info: jest.fn(), warn: jest.fn(), error: jest.fn() },
+    logger: mockLogger,
 }));
 
 const { SagaManager } = await import("../src/managers/saga.manager.js");
@@ -144,6 +145,17 @@ describe("consuming replies: the happy path", () => {
         );
         expect(mockEmit).toHaveBeenCalledWith(SENDER, "saga:completed", makeSaga({ status: SagaStatus.COMPLETED }));
         expect(mockPublish).not.toHaveBeenCalled();
+    });
+
+    it("logs every status change with the sagaId and the new status", async () => {
+        mockTransition.mockResolvedValue(makeSaga({ status: SagaStatus.PROCESSING }));
+
+        await receive("DEBIT_RESPONSE", true);
+
+        expect(mockLogger.info).toHaveBeenCalledWith("Saga status changed", {
+            sagaId: SAGA_ID,
+            status: SagaStatus.PROCESSING,
+        });
     });
 });
 
