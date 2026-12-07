@@ -361,6 +361,53 @@ describe("handleTimeouts (a service did not reply within 10 seconds)", () => {
 
         expect(mockFindTimedOutOpenSagas).toHaveBeenCalledTimes(1);
     });
+
+    it("logs an unreachable account-service once per saga, not on every cycle", async () => {
+        const saga = makeSaga({ sagaId: "0193f2a4-0000-7000-8000-000000000001" });
+        mockFindTimedOutOpenSagas.mockResolvedValue([saga]);
+        mockFindUnconfirmedRefunds.mockResolvedValue([]);
+        mockAccountsGet.mockRejectedValue(new Error("getaddrinfo ENOTFOUND account-service"));
+
+        await SagaManager.handleTimeouts();
+        await SagaManager.handleTimeouts();
+        await SagaManager.handleTimeouts();
+
+        expect(mockAccountsGet).toHaveBeenCalledTimes(3);
+        expect(mockLogger.error).toHaveBeenCalledTimes(1);
+        expect(mockLogger.error).toHaveBeenCalledWith(
+            "Timeout handling failed, retrying every cycle until it succeeds",
+            expect.objectContaining({ sagaId: saga.sagaId })
+        );
+    });
+
+    it("logs once when the check works again", async () => {
+        const saga = makeSaga({ sagaId: "0193f2a4-0000-7000-8000-000000000002" });
+        mockFindTimedOutOpenSagas.mockResolvedValue([saga]);
+        mockFindUnconfirmedRefunds.mockResolvedValue([]);
+        mockAccountsGet
+            .mockRejectedValueOnce(new Error("down"))
+            .mockResolvedValueOnce(accountsSays({ debited: true, credited: true }));
+        mockTransition.mockResolvedValue(makeSaga({ sagaId: saga.sagaId, status: SagaStatus.COMPLETED }));
+
+        await SagaManager.handleTimeouts();
+        await SagaManager.handleTimeouts();
+
+        expect(mockLogger.error).toHaveBeenCalledTimes(1);
+        expect(mockLogger.info).toHaveBeenCalledWith("Timeout handling recovered", { sagaId: saga.sagaId });
+    });
+
+    it("forgets a saga that was closed by a reply, so the set does not grow", async () => {
+        const saga = makeSaga({ sagaId: "0193f2a4-0000-7000-8000-000000000003" });
+        mockFindUnconfirmedRefunds.mockResolvedValue([]);
+        mockAccountsGet.mockRejectedValue(new Error("down"));
+        mockFindTimedOutOpenSagas.mockResolvedValueOnce([saga]).mockResolvedValueOnce([]).mockResolvedValueOnce([saga]);
+
+        await SagaManager.handleTimeouts();
+        await SagaManager.handleTimeouts();
+        await SagaManager.handleTimeouts();
+
+        expect(mockLogger.error).toHaveBeenCalledTimes(2);
+    });
 });
 
 describe("refunds that were not answered (the saga stays COMPENSATING)", () => {

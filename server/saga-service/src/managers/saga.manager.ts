@@ -28,6 +28,7 @@ export class SagaManager {
     static isProcessing = false;
     static SAGA_TIMEOUT_MS = 10000;
     static REFUND_RETRY_MS = 10000;
+    private static unreachable = new Set<string>();
 
     static createSaga = async (
         saga: SagaWithoutIdAndStatus,
@@ -96,9 +97,22 @@ export class SagaManager {
             for (const saga of timedOutSagas) {
                 try {
                     await this.reconcile(saga);
+                    if (this.unreachable.delete(saga.sagaId)) {
+                        logger.info("Timeout handling recovered", { sagaId: saga.sagaId });
+                    }
                 } catch (error) {
-                    logger.error("Timeout handling failed", { sagaId: saga.sagaId, error: errorMessage(error) });
+                    if (this.unreachable.has(saga.sagaId)) continue;
+                    this.unreachable.add(saga.sagaId);
+                    logger.error("Timeout handling failed, retrying every cycle until it succeeds", {
+                        sagaId: saga.sagaId,
+                        error: errorMessage(error),
+                    });
                 }
+            }
+
+            const stillOpen = new Set(timedOutSagas.map((saga) => saga.sagaId));
+            for (const sagaId of this.unreachable) {
+                if (!stillOpen.has(sagaId)) this.unreachable.delete(sagaId);
             }
 
             await this.resendUnconfirmedRefunds();
