@@ -3,6 +3,7 @@ import {
     SagaStatus,
     type AccountsSagaState,
     type Saga,
+    type SagaCommand,
     type SagaWithoutIdAndStatus,
 } from "../interfaces/SagaType.js";
 import { v7 as uuidv7 } from "uuid";
@@ -28,6 +29,8 @@ export class SagaManager {
     static isProcessing = false;
     static SAGA_TIMEOUT_MS = 10000;
     static REFUND_RETRY_MS = 10000;
+    static MAX_REFUND_RESENDS = 5;
+    static PUBLISH_ATTEMPTS = 2;
     private static unreachable = new Set<string>();
 
     static createSaga = async (
@@ -62,7 +65,7 @@ export class SagaManager {
         }
 
         try {
-            await rabbitMQConfig.publishMessage("debit_queue", { type: "DEBIT_COMMAND", payload: newSaga });
+            await this.publishWithRetry("debit_queue", { type: "DEBIT_COMMAND", payload: newSaga });
         } catch (error) {
             logger.error("Debit command was not confirmed, the timeout check will resolve it", {
                 sagaId,
@@ -71,6 +74,25 @@ export class SagaManager {
         }
 
         return { saga: newSaga, created: true };
+    };
+
+    // A failed publish is usually a closed channel, and the next call opens a new one, so one more try
+    // often gets the command out. A command sent twice is safe: account-service runs each step once per sagaId.
+    private static publishWithRetry = async (queue: string, command: SagaCommand): Promise<void> => {
+        for (let attempt = 1; ; attempt++) {
+            try {
+                await rabbitMQConfig.publishMessage(queue, command);
+                return;
+            } catch (error) {
+                if (attempt >= this.PUBLISH_ATTEMPTS) throw error;
+                logger.warn("Command was not confirmed, sending it again", {
+                    queue,
+                    sagaId: command.payload.sagaId,
+                    attempt,
+                    error: errorMessage(error),
+                });
+            }
+        }
     };
 
     private static replay = (existing: Saga, request: SagaWithoutIdAndStatus): { saga: Saga; created: boolean } => {
@@ -135,15 +157,34 @@ export class SagaManager {
         const cutoff = new Date(Date.now() - this.REFUND_RETRY_MS);
         const waiting = await SagaRepository.findUnconfirmedRefunds(cutoff);
 
-        for (const saga of waiting) {
+        for (const { refundResends = 0, ...saga } of waiting) {
             try {
-                logger.warn("No answer to the refund, sending it again", { sagaId: saga.sagaId });
+                if (refundResends >= this.MAX_REFUND_RESENDS) {
+                    await this.giveUpOnRefund(saga.sagaId, refundResends);
+                    continue;
+                }
+                logger.warn("No answer to the refund, sending it again", {
+                    sagaId: saga.sagaId,
+                    resend: refundResends + 1,
+                });
                 await rabbitMQConfig.publishMessage("refund_queue", { type: "REFUND_COMMAND", payload: saga });
-                await SagaRepository.refreshUpdatedAt(saga.sagaId, SagaStatus.COMPENSATING);
+                await SagaRepository.recordRefundResend(saga.sagaId);
             } catch (error) {
                 logger.error("Failed to resend refund command", { sagaId: saga.sagaId, error: errorMessage(error) });
             }
         }
+    };
+
+    // The sender's money is still not back, so the saga stays COMPENSATING: FAILED would say it is.
+    // It is no longer resent, so a refund that can never succeed does not loop forever; it waits for
+    // someone to fix it by hand, and a late REFUND_RESPONSE still closes it as usual.
+    private static giveUpOnRefund = async (sagaId: string, resends: number): Promise<void> => {
+        const flagged = await SagaRepository.flagForManualReview(sagaId);
+        if (!flagged) return;
+        logger.error("Refund still unconfirmed after every resend, the saga needs manual review", {
+            sagaId,
+            resends,
+        });
     };
 
     private static resolveTimeOutStatus = (state: AccountsSagaState): SagaStatus => {
@@ -160,10 +201,10 @@ export class SagaManager {
         const update = await SagaRepository.transition(saga.sagaId, open, nextStatus);
         if (!update) return;
 
+        this.announce(update);
         if (nextStatus === SagaStatus.COMPENSATING) {
             await rabbitMQConfig.publishMessage("refund_queue", { type: "REFUND_COMMAND", payload: update });
         }
-        this.announce(update);
     };
 
     static consumeSagaMessages = async (): Promise<void> => {
@@ -201,12 +242,26 @@ export class SagaManager {
 
         const saga = await SagaRepository.transition(sagaId, [SagaStatus.PENDING], SagaStatus.PROCESSING);
         if (!saga) {
-            this.ignoreStale("DEBIT_RESPONSE", sagaId, success);
+            await this.resendCreditIfStillProcessing(sagaId);
             return;
         }
 
-        await rabbitMQConfig.publishMessage("credit_queue", { type: "CREDIT_COMMAND", payload: saga });
         this.announce(saga);
+        await rabbitMQConfig.publishMessage("credit_queue", { type: "CREDIT_COMMAND", payload: saga });
+    };
+
+    // The saga is PROCESSING before the CREDIT_COMMAND is published. When that publish fails, the
+    // DEBIT_RESPONSE is redelivered and finds the saga already PROCESSING: send the credit again instead
+    // of dropping it, or the timeout check would refund a transfer that can still complete.
+    private static resendCreditIfStillProcessing = async (sagaId: string): Promise<void> => {
+        const saga = await SagaRepository.findBySagaId(sagaId);
+        if (saga?.status !== SagaStatus.PROCESSING) {
+            this.ignoreStale("DEBIT_RESPONSE", sagaId, true);
+            return;
+        }
+
+        logger.warn("Debit already confirmed, sending the credit again", { sagaId });
+        await rabbitMQConfig.publishMessage("credit_queue", { type: "CREDIT_COMMAND", payload: saga });
     };
 
     private static handleCreditResponse = async (sagaId: string, success: boolean): Promise<void> => {
@@ -217,12 +272,11 @@ export class SagaManager {
                 return;
             }
 
+            this.announce(saga);
             await rabbitMQConfig.publishMessage("refund_queue", {
                 type: "REFUND_COMMAND",
                 payload: saga,
             });
-
-            this.announce(saga);
             return;
         }
 

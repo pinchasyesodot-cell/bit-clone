@@ -17,7 +17,9 @@ jest.unstable_mockModule("../src/repository/saga.repository.js", () => ({
         transition: jest.fn(),
         findTimedOutOpenSagas: jest.fn(),
         findUnconfirmedRefunds: jest.fn(),
-        refreshUpdatedAt: jest.fn(),
+        recordRefundResend: jest.fn(),
+        flagForManualReview: jest.fn(),
+        findBySagaId: jest.fn(),
     },
 }));
 jest.unstable_mockModule("../src/utils/logger.js", () => ({

@@ -5,6 +5,7 @@ import {
     type AccountsSagaState,
     type Saga,
     type SagaResponse,
+    type UnconfirmedRefund,
 } from "../src/interfaces/SagaType.js";
 import { InvalidMessageError } from "../src/utils/InvalidMessageError.js";
 
@@ -15,8 +16,10 @@ const mockConsume = jest.fn<(queue: string, handler: ResponseHandler) => Promise
 const mockCreate = jest.fn<(saga: Saga) => Promise<Saga>>();
 const mockTransition = jest.fn<(sagaId: string, from: SagaStatus[], to: SagaStatus) => Promise<Saga | null>>();
 const mockFindTimedOutOpenSagas = jest.fn<(cutoff: Date) => Promise<Saga[]>>();
-const mockFindUnconfirmedRefunds = jest.fn<(cutoff: Date) => Promise<Saga[]>>();
-const mockRefreshUpdatedAt = jest.fn<(sagaId: string, status: SagaStatus) => Promise<Saga | null>>();
+const mockFindUnconfirmedRefunds = jest.fn<(cutoff: Date) => Promise<UnconfirmedRefund[]>>();
+const mockRecordRefundResend = jest.fn<(sagaId: string) => Promise<Saga | null>>();
+const mockFlagForManualReview = jest.fn<(sagaId: string) => Promise<Saga | null>>();
+const mockFindBySagaId = jest.fn<(sagaId: string) => Promise<Saga | null>>();
 const mockEmit = jest.fn<(userId: string, event: string, data: unknown) => void>();
 const mockAccountsGet = jest.fn<(url: string) => Promise<{ data: AccountsSagaState }>>();
 const mockLogger = { info: jest.fn(), warn: jest.fn(), error: jest.fn() };
@@ -30,7 +33,9 @@ jest.unstable_mockModule("../src/repository/saga.repository.js", () => ({
         transition: mockTransition,
         findTimedOutOpenSagas: mockFindTimedOutOpenSagas,
         findUnconfirmedRefunds: mockFindUnconfirmedRefunds,
-        refreshUpdatedAt: mockRefreshUpdatedAt,
+        recordRefundResend: mockRecordRefundResend,
+        flagForManualReview: mockFlagForManualReview,
+        findBySagaId: mockFindBySagaId,
     },
 }));
 jest.unstable_mockModule("../src/service/socket.service.js", () => ({
@@ -82,7 +87,13 @@ beforeEach(() => {
     mockTransition.mockImplementation((sagaId, _from, to) => Promise.resolve(makeSaga({ sagaId, status: to })));
     mockFindTimedOutOpenSagas.mockResolvedValue([]);
     mockFindUnconfirmedRefunds.mockResolvedValue([]);
-    mockRefreshUpdatedAt.mockImplementation((sagaId, status) => Promise.resolve(makeSaga({ sagaId, status })));
+    mockRecordRefundResend.mockImplementation((sagaId) =>
+        Promise.resolve(makeSaga({ sagaId, status: SagaStatus.COMPENSATING }))
+    );
+    mockFlagForManualReview.mockImplementation((sagaId) =>
+        Promise.resolve(makeSaga({ sagaId, status: SagaStatus.COMPENSATING }))
+    );
+    mockFindBySagaId.mockResolvedValue(null);
 });
 
 describe("createSaga", () => {
@@ -107,6 +118,17 @@ describe("createSaga", () => {
 
         expect(saga.status).toBe(SagaStatus.PENDING);
         expect(mockCreate).toHaveBeenCalledTimes(1);
+        expect(mockPublish).toHaveBeenCalledTimes(SagaManager.PUBLISH_ATTEMPTS);
+    });
+
+    it("sends the debit command again when the first publish is not confirmed", async () => {
+        mockPublish.mockRejectedValueOnce(new Error("channel closed")).mockResolvedValueOnce(undefined);
+
+        const { saga } = await SagaManager.createSaga({ senderId: SENDER, receiverId: "222222222", amount: 100 });
+
+        expect(mockPublish).toHaveBeenCalledTimes(2);
+        expect(mockPublish).toHaveBeenLastCalledWith("debit_queue", { type: "DEBIT_COMMAND", payload: saga });
+        expect(mockLogger.error).not.toHaveBeenCalled();
     });
 
     it("refuses to send money to yourself and touches nothing", async () => {
@@ -145,6 +167,23 @@ describe("consuming replies: the happy path", () => {
         );
         expect(mockEmit).toHaveBeenCalledWith(SENDER, "saga:completed", makeSaga({ status: SagaStatus.COMPLETED }));
         expect(mockPublish).not.toHaveBeenCalled();
+    });
+
+    it("DEBIT ok but the credit publish fails: the redelivered reply sends the credit, the user hears once", async () => {
+        const processing = makeSaga({ status: SagaStatus.PROCESSING });
+        mockPublish.mockRejectedValueOnce(new Error("broker did not confirm"));
+
+        await expect(receive("DEBIT_RESPONSE", true)).rejects.toThrow("broker did not confirm");
+        expect(mockEmit).toHaveBeenCalledWith(SENDER, "saga:processing", processing);
+
+        // RabbitMQ redelivers the reply: the saga is already PROCESSING, so the transition finds nothing.
+        mockTransition.mockResolvedValue(null);
+        mockFindBySagaId.mockResolvedValue(processing);
+        await receive("DEBIT_RESPONSE", true);
+
+        expect(mockPublish).toHaveBeenCalledTimes(2);
+        expect(mockPublish).toHaveBeenLastCalledWith("credit_queue", { type: "CREDIT_COMMAND", payload: processing });
+        expect(mockEmit).toHaveBeenCalledTimes(1);
     });
 
     it("logs every status change with the sagaId and the new status", async () => {
@@ -223,9 +262,30 @@ describe("consuming replies: stale or duplicate messages are ignored", () => {
         mockTransition.mockResolvedValue(null);
     });
 
-    it("a late DEBIT reply does not trigger a credit", async () => {
+    it.each([SagaStatus.COMPENSATING, SagaStatus.COMPLETED, SagaStatus.FAILED])(
+        "a late DEBIT reply does not trigger a credit when the saga is %s",
+        async (status) => {
+            mockFindBySagaId.mockResolvedValue(makeSaga({ status }));
+
+            await receive("DEBIT_RESPONSE", true);
+
+            expect(mockPublish).not.toHaveBeenCalled();
+            expect(mockEmit).not.toHaveBeenCalled();
+        }
+    );
+
+    it("a late DEBIT reply for an unknown saga is ignored", async () => {
         await receive("DEBIT_RESPONSE", true);
         expect(mockPublish).not.toHaveBeenCalled();
+    });
+
+    it("a repeated DEBIT reply sends the credit again while the saga is still PROCESSING", async () => {
+        const processing = makeSaga({ status: SagaStatus.PROCESSING });
+        mockFindBySagaId.mockResolvedValue(processing);
+
+        await receive("DEBIT_RESPONSE", true);
+
+        expect(mockPublish).toHaveBeenCalledWith("credit_queue", { type: "CREDIT_COMMAND", payload: processing });
         expect(mockEmit).not.toHaveBeenCalled();
     });
 
@@ -411,7 +471,10 @@ describe("handleTimeouts (a service did not reply within 10 seconds)", () => {
 });
 
 describe("refunds that were not answered (the saga stays COMPENSATING)", () => {
-    const waiting = (overrides: Partial<Saga> = {}) => makeSaga({ status: SagaStatus.COMPENSATING, ...overrides });
+    const waiting = (overrides: Partial<UnconfirmedRefund> = {}): UnconfirmedRefund => ({
+        ...makeSaga({ status: SagaStatus.COMPENSATING }),
+        ...overrides,
+    });
 
     it("looks for refunds that have had no answer for 10 seconds", async () => {
         expect(SagaManager.REFUND_RETRY_MS).toBe(10_000);
@@ -431,9 +494,9 @@ describe("refunds that were not answered (the saga stays COMPENSATING)", () => {
         await SagaManager.handleTimeouts();
 
         expect(mockPublish).toHaveBeenCalledWith("refund_queue", { type: "REFUND_COMMAND", payload: waiting() });
-        expect(mockRefreshUpdatedAt).toHaveBeenCalledWith(SAGA_ID, SagaStatus.COMPENSATING);
+        expect(mockRecordRefundResend).toHaveBeenCalledWith(SAGA_ID);
         const publishedAt = mockPublish.mock.invocationCallOrder[0] ?? 0;
-        const refreshedAt = mockRefreshUpdatedAt.mock.invocationCallOrder[0] ?? 0;
+        const refreshedAt = mockRecordRefundResend.mock.invocationCallOrder[0] ?? 0;
         expect(publishedAt).toBeLessThan(refreshedAt);
     });
 
@@ -443,7 +506,7 @@ describe("refunds that were not answered (the saga stays COMPENSATING)", () => {
 
         await SagaManager.handleTimeouts();
 
-        expect(mockRefreshUpdatedAt).not.toHaveBeenCalled();
+        expect(mockRecordRefundResend).not.toHaveBeenCalled();
     });
 
     it("keeps going with the other refunds when one resend fails", async () => {
@@ -452,15 +515,53 @@ describe("refunds that were not answered (the saga stays COMPENSATING)", () => {
 
         await SagaManager.handleTimeouts();
 
-        expect(mockRefreshUpdatedAt).toHaveBeenCalledTimes(1);
-        expect(mockRefreshUpdatedAt).toHaveBeenCalledWith("saga-2", SagaStatus.COMPENSATING);
+        expect(mockRecordRefundResend).toHaveBeenCalledTimes(1);
+        expect(mockRecordRefundResend).toHaveBeenCalledWith("saga-2");
+    });
+
+    it("sends the saga itself, without the resend counter", async () => {
+        mockFindUnconfirmedRefunds.mockResolvedValue([waiting({ refundResends: SagaManager.MAX_REFUND_RESENDS - 1 })]);
+
+        await SagaManager.handleTimeouts();
+
+        expect(mockPublish).toHaveBeenCalledWith("refund_queue", {
+            type: "REFUND_COMMAND",
+            payload: makeSaga({ status: SagaStatus.COMPENSATING }),
+        });
+        expect(mockRecordRefundResend).toHaveBeenCalledWith(SAGA_ID);
+        expect(mockFlagForManualReview).not.toHaveBeenCalled();
+    });
+
+    it("stops resending after the last resend and flags the saga for manual review", async () => {
+        expect(SagaManager.MAX_REFUND_RESENDS).toBe(5);
+        mockFindUnconfirmedRefunds.mockResolvedValue([waiting({ refundResends: SagaManager.MAX_REFUND_RESENDS })]);
+
+        await SagaManager.handleTimeouts();
+
+        expect(mockPublish).not.toHaveBeenCalled();
+        expect(mockRecordRefundResend).not.toHaveBeenCalled();
+        expect(mockFlagForManualReview).toHaveBeenCalledWith(SAGA_ID);
+        expect(mockTransition).not.toHaveBeenCalled();
+        expect(mockLogger.error).toHaveBeenCalledWith(
+            "Refund still unconfirmed after every resend, the saga needs manual review",
+            { sagaId: SAGA_ID, resends: SagaManager.MAX_REFUND_RESENDS }
+        );
+    });
+
+    it("logs nothing when another check already flagged the saga", async () => {
+        mockFindUnconfirmedRefunds.mockResolvedValue([waiting({ refundResends: SagaManager.MAX_REFUND_RESENDS })]);
+        mockFlagForManualReview.mockResolvedValue(null);
+
+        await SagaManager.handleTimeouts();
+
+        expect(mockLogger.error).not.toHaveBeenCalled();
     });
 
     it("does nothing when no refund is waiting", async () => {
         await SagaManager.handleTimeouts();
 
         expect(mockPublish).not.toHaveBeenCalled();
-        expect(mockRefreshUpdatedAt).not.toHaveBeenCalled();
+        expect(mockRecordRefundResend).not.toHaveBeenCalled();
     });
 
     it("survives a failure while looking for them and can run again", async () => {

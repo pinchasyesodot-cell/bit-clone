@@ -123,28 +123,79 @@ describe("SagaRepository.findUnconfirmedRefunds", () => {
     });
 });
 
-describe("SagaRepository.refreshUpdatedAt", () => {
-    it("refreshes updatedAt without changing the status", async () => {
+describe("SagaRepository.recordRefundResend", () => {
+    it("counts the resend and refreshes updatedAt without changing the status", async () => {
         await SagaRepository.create(makeSaga({ status: SagaStatus.COMPENSATING }));
         await ageSaga(SAGA_ID, 60);
         const cutoff = new Date(Date.now() - 10_000);
-        expect(await SagaRepository.findUnconfirmedRefunds(cutoff)).toHaveLength(1);
+        expect(await SagaRepository.findUnconfirmedRefunds(cutoff)).toEqual([
+            makeSaga({ status: SagaStatus.COMPENSATING }),
+        ]);
 
-        const refreshed = await SagaRepository.refreshUpdatedAt(SAGA_ID, SagaStatus.COMPENSATING);
+        const refreshed = await SagaRepository.recordRefundResend(SAGA_ID);
 
-        expect(refreshed?.status).toBe(SagaStatus.COMPENSATING);
+        expect(refreshed).toEqual(makeSaga({ status: SagaStatus.COMPENSATING }));
         expect(await SagaRepository.findUnconfirmedRefunds(cutoff)).toHaveLength(0);
+
+        await SagaRepository.recordRefundResend(SAGA_ID);
+        await ageSaga(SAGA_ID, 60);
+        expect(await SagaRepository.findUnconfirmedRefunds(cutoff)).toEqual([
+            { ...makeSaga({ status: SagaStatus.COMPENSATING }), refundResends: 2 },
+        ]);
     });
 
     it("returns null and changes nothing when the saga is in a different status", async () => {
         await SagaRepository.create(makeSaga({ status: SagaStatus.COMPLETED }));
         await ageSaga(SAGA_ID, 60);
 
-        const refreshed = await SagaRepository.refreshUpdatedAt(SAGA_ID, SagaStatus.COMPENSATING);
+        const refreshed = await SagaRepository.recordRefundResend(SAGA_ID);
 
         expect(refreshed).toBeNull();
         const stored = await sagaModel.collection.findOne({ sagaId: SAGA_ID });
         expect(Date.now() - (stored?.updatedAt as Date).getTime()).toBeGreaterThan(30_000);
+        expect(stored).not.toHaveProperty("refundResends");
+    });
+});
+
+describe("SagaRepository.flagForManualReview", () => {
+    it("takes a COMPENSATING saga out of the refund resends, once", async () => {
+        await SagaRepository.create(makeSaga({ status: SagaStatus.COMPENSATING }));
+        await ageSaga(SAGA_ID, 60);
+        const cutoff = new Date(Date.now() - 10_000);
+
+        const flagged = await SagaRepository.flagForManualReview(SAGA_ID);
+
+        expect(flagged).toEqual(makeSaga({ status: SagaStatus.COMPENSATING }));
+        expect(await SagaRepository.findUnconfirmedRefunds(cutoff)).toHaveLength(0);
+        expect(await SagaRepository.flagForManualReview(SAGA_ID)).toBeNull();
+    });
+
+    it("leaves a saga that is no longer COMPENSATING alone", async () => {
+        await SagaRepository.create(makeSaga({ status: SagaStatus.FAILED }));
+
+        expect(await SagaRepository.flagForManualReview(SAGA_ID)).toBeNull();
+        const stored = await sagaModel.collection.findOne({ sagaId: SAGA_ID });
+        expect(stored).not.toHaveProperty("needsManualReview");
+    });
+
+    it("still lets a late refund answer close the flagged saga", async () => {
+        await SagaRepository.create(makeSaga({ status: SagaStatus.COMPENSATING }));
+        await SagaRepository.flagForManualReview(SAGA_ID);
+
+        const closed = await SagaRepository.transition(SAGA_ID, [SagaStatus.COMPENSATING], SagaStatus.FAILED);
+
+        expect(closed).toEqual(makeSaga({ status: SagaStatus.FAILED }));
+    });
+});
+
+describe("SagaRepository.findBySagaId", () => {
+    it("returns the saga without internal fields, or null when there is none", async () => {
+        await SagaRepository.create(makeSaga({ status: SagaStatus.COMPENSATING }));
+        await SagaRepository.recordRefundResend(SAGA_ID);
+        await SagaRepository.flagForManualReview(SAGA_ID);
+
+        expect(await SagaRepository.findBySagaId(SAGA_ID)).toEqual(makeSaga({ status: SagaStatus.COMPENSATING }));
+        expect(await SagaRepository.findBySagaId("nope")).toBeNull();
     });
 });
 

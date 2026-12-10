@@ -15,6 +15,14 @@ export interface Saga {
     idempotencyKey?: string;
 }
 
+// Bookkeeping the orchestrator keeps for itself: never sent to account-service or to the client.
+export interface SagaRecord extends Saga {
+    refundResends?: number;
+    needsManualReview?: boolean;
+}
+
+export type UnconfirmedRefund = Saga & Pick<SagaRecord, "refundResends">;
+
 export type SagaWithoutIdAndStatus = Omit<Saga, "sagaId" | "status">;
 
 export type bodySaga = Omit<Saga, "sagaId" | "status" | "senderId">;
