@@ -20,6 +20,7 @@ export const errorHandler: ErrorRequestHandler = (err: unknown, _req, res, _next
             message: err.message,
         });
         res.status(409).json({ error: "Conflict: Duplicate value entered" });
+        return;
     }
 
     if (err instanceof mongoose.Error.ValidationError) {
