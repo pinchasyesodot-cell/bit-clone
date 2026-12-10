@@ -116,8 +116,9 @@ export class AccountService {
                 return { success: true };
             }
             const refund = await AccountRepository.refund(card.senderId, card.amount, session);
-            if (!refund)
-                throw new Error(`Refund failed: sender account ${card.senderId} not found for saga ${card.sagaId}`);
+            // Answer instead of throwing: a thrown error is only dead-lettered, so the orchestrator never
+            // learns why. The card stays PENDING, so the refund still works once the account is back.
+            if (!refund) return { success: false, error: AccountError.ACCOUNT_NOT_FOUND };
             const update = await AccountSagaRepository.completeRefund(card.sagaId, session);
             if (!update) throw new Error(`Failed to mark refund as completed for saga ${card.sagaId}`);
             return { success: true };

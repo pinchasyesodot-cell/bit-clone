@@ -263,6 +263,23 @@ describe("handleRefund", () => {
         expect(await balanceOf(SENDER)).toBe(OPENING_BALANCE);
     });
 
+    it("answers ACCOUNT_NOT_FOUND when the sender account is gone, and refunds once it is back", async () => {
+        await AccountService.handleDebit(makeSaga());
+        await AccountModel.updateOne({ userId: SENDER }, { $set: { userId: "gone" } });
+
+        const result = await AccountService.handleRefund(makeSaga());
+
+        expect(result).toEqual({ success: false, error: AccountError.ACCOUNT_NOT_FOUND });
+        expect((await cardOf())?.refund).toBe(StepStatus.PENDING);
+
+        await AccountModel.updateOne({ userId: "gone" }, { $set: { userId: SENDER } });
+        const retry = await AccountService.handleRefund(makeSaga());
+
+        expect(retry).toEqual({ success: true });
+        expect(await balanceOf(SENDER)).toBe(OPENING_BALANCE);
+        expect((await cardOf())?.refund).toBe(StepStatus.COMPLETED);
+    });
+
     it("refunds the amount stored at debit time, not the amount in the refund command", async () => {
         await AccountService.handleDebit(makeSaga({ amount: 500 }));
 
