@@ -1,4 +1,4 @@
-import type { User, UserLogin, UserWithoutPassword } from "../interfaces/userType.js";
+import type { PublicUser, User, UserLogin, UserSearchQuery, UserWithoutPassword } from "../interfaces/userType.js";
 import { UserRepository } from "../repository/user.repository.js";
 import { AppError, NotFound } from "../utils/AppError.js";
 import { Hash } from "../utils/hash.js";
@@ -11,10 +11,11 @@ import { errorMessage } from "../utils/errorMessage.js";
 const dummyHashString = await Hash.hashPassword("not-a-real-password");
 
 export class UserService {
+    static TOKEN_LIFETIME = "1h" as const;
+
     static createUser = async (user: User): Promise<UserWithoutPassword> => {
         const hashedPassword = await Hash.hashPassword(user.password);
-        user.password = hashedPassword;
-        const newUser = await UserRepository.createUser(user);
+        const newUser = await UserRepository.createUser({ ...user, password: hashedPassword });
         await this.announceUserCreated(newUser.userId);
         return newUser;
     };
@@ -24,24 +25,33 @@ export class UserService {
         const isMatch = await Hash.comparePassword(user.password, userData?.password ?? dummyHashString);
         if (!userData || !isMatch) throw new AppError("Invalid credentials", 401);
         const { password, ...result } = userData;
-        const token = JWT.generateToken(result, config.JWT_SECRET, "1h");
+        const token = JWT.generateToken(result, config.JWT_SECRET, this.TOKEN_LIFETIME);
         return { ...result, token };
     };
 
-    static getUserByUserId = async (userId: number): Promise<UserWithoutPassword> => {
+    static search = async (userId: string, query: UserSearchQuery): Promise<PublicUser[]> => {
+        const ids = query.ids?.split(",");
+        return UserRepository.search(
+            userId,
+            { ...(query.search && { text: query.search }), ...(ids && { ids }) },
+            query.limit
+        );
+    };
+
+    static getUserByUserId = async (userId: string): Promise<UserWithoutPassword> => {
         const userData = await UserRepository.getUserByUserId(userId);
         if (!userData) throw new NotFound("User not found");
         return userData;
     };
 
-    // account-service opens the 0 ₪ account when it gets this event. A user without an account could
+    // account-service opens the account when it gets this event. A user without an account could
     // log in but never send or receive money, and could not sign up again (409), so if the broker does
     // not confirm the event, the user is removed and the signup fails: the client can simply retry.
-    private static announceUserCreated = async (userId: number): Promise<void> => {
+    private static announceUserCreated = async (userId: string): Promise<void> => {
         try {
             await rabbitMQConfig.publishMessage("user_created_queue", {
                 type: "USER_CREATED",
-                payload: { userId: String(userId) },
+                payload: { userId },
             });
         } catch (error) {
             logger.error("USER_CREATED was not confirmed, removing the new user", {

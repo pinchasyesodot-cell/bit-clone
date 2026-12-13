@@ -4,10 +4,10 @@ import type { User } from "../interfaces/userType.js";
 export const userSchema = new Schema<User>(
     {
         userId: {
-            type: Number,
+            type: String,
             required: true,
             unique: true,
-            maxlength: 9,
+            match: /^\d{9}$/,
         },
         userName: { type: String, required: true, trim: true },
         password: { type: String, required: true, select: false },
@@ -25,5 +25,8 @@ export const userSchema = new Schema<User>(
         },
     }
 );
+
+// Serves the search's sort by name. Finding the names does not use it: a case-insensitive "contains" regex scans every user.
+userSchema.index({ userName: 1 });
 
 export const userModel = model<User>("User", userSchema);

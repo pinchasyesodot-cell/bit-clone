@@ -18,7 +18,7 @@ const { config } = await import("../src/config/env.js");
 // The first run downloads the MongoDB binary, which can take a while.
 jest.setTimeout(120_000);
 
-const testUser = { userId: 123456789, userName: "testUser", password: "Test1234!" };
+const testUser = { userId: "123456789", userName: "testUser", password: "Test1234!" };
 
 let mongod: MongoMemoryServer;
 
@@ -57,7 +57,7 @@ describe("User API Endpoints", () => {
         it("announces the new user to account-service with the ID as a 9-digit string", async () => {
             const res = await request(server)
                 .post("/api/users")
-                .send({ userId: 100000000, userName: "announced", password: "Test1234!" });
+                .send({ userId: "100000000", userName: "announced", password: "Test1234!" });
 
             expect(res.status).toBe(201);
             expect(mockPublish).toHaveBeenCalledTimes(1);
@@ -65,11 +65,11 @@ describe("User API Endpoints", () => {
                 type: "USER_CREATED",
                 payload: { userId: "100000000" },
             });
-            await userModel.deleteOne({ userId: 100000000 });
+            await userModel.deleteOne({ userId: "100000000" });
         });
 
         it("removes the user and fails when the broker does not confirm the event, so the signup can be retried", async () => {
-            const newcomer = { userId: 999999999, userName: "unlucky", password: "Test1234!" };
+            const newcomer = { userId: "999999999", userName: "unlucky", password: "Test1234!" };
             mockPublish.mockRejectedValueOnce(new Error("broker down"));
 
             const failed = await request(server).post("/api/users").send(newcomer);
@@ -95,17 +95,18 @@ describe("User API Endpoints", () => {
         });
 
         it.each(["userId", "userName", "password"])("returns 400 when %s is missing", async (missingField) => {
-            const body: Record<string, unknown> = { ...testUser, userId: 111111111 };
+            const body: Record<string, unknown> = { ...testUser, userId: "111111111" };
             delete body[missingField];
             const response = await request(server).post("/api/users/").send(body);
             expect(response.status).toBe(400);
         });
 
         it.each([
-            ["too short (3 digits)", 123],
-            ["too short (8 digits)", 12345678],
-            ["too long (10 digits)", 1234567890],
-            ["not an integer", 123456789.5],
+            ["too short (3 digits)", "123"],
+            ["too short (8 digits)", "12345678"],
+            ["too long (10 digits)", "1234567890"],
+            ["a number instead of a string", 123456789],
+            ["not an integer", "12345678.5"],
             ["a string", "abcdefghi"],
             ["negative", -123456789],
             ["an empty string", ""],
@@ -133,7 +134,7 @@ describe("User API Endpoints", () => {
         ])("returns 400 when userName is %s", async (_label, badName) => {
             const res = await request(server)
                 .post("/api/users")
-                .send({ ...testUser, userId: 111111111, userName: badName });
+                .send({ ...testUser, userId: "111111111", userName: badName });
             expect(res.status).toBe(400);
         });
 
@@ -149,18 +150,18 @@ describe("User API Endpoints", () => {
         ])("returns 400 when password is %s", async (_label, badPassword) => {
             const res = await request(server)
                 .post("/api/users")
-                .send({ ...testUser, userId: 111111111, password: badPassword });
+                .send({ ...testUser, userId: "111111111", password: badPassword });
             expect(res.status).toBe(400);
         });
 
         it("returns 400 on an unknown field", async () => {
             const res = await request(server)
                 .post("/api/users")
-                .send({ ...testUser, userId: 111111111, isAdmin: true });
+                .send({ ...testUser, userId: "111111111", isAdmin: true });
             expect(res.status).toBe(400);
         });
 
-        it.each([100000000, 999999999])("accepts boundary userId %i", async (id) => {
+        it.each(["012345678", "999999999"])("accepts userId %s", async (id) => {
             const res = await request(server)
                 .post("/api/users")
                 .send({ ...testUser, userId: id, userName: `boundary${id}` });
@@ -184,6 +185,37 @@ describe("User API Endpoints", () => {
             expect(res.body).toHaveProperty("userName", testUser.userName);
         });
 
+        it("sets the token in an httpOnly cookie, the same token as in the header", async () => {
+            const res = await request(server)
+                .post("/api/users/login")
+                .send({ userId: testUser.userId, password: testUser.password });
+
+            const cookie = res.get("Set-Cookie")?.[0] ?? "";
+            const token = res.get("Authorization")?.split(" ")[1] ?? "";
+            expect(cookie).toMatch(new RegExp(`^token=${token};`));
+            expect(cookie).toMatch(/HttpOnly/);
+            expect(cookie).toMatch(/SameSite=Lax/);
+            expect(cookie).toMatch(/Max-Age=3600/);
+            expect(cookie).not.toMatch(/Secure/);
+        });
+
+        it("puts the userId in the token as a 9-digit string", async () => {
+            const res = await request(server)
+                .post("/api/users/login")
+                .send({ userId: testUser.userId, password: testUser.password });
+
+            const token = res.get("Authorization")?.split(" ")[1] ?? "";
+            expect(jwt.decode(token)).toMatchObject({ userId: testUser.userId, userName: testUser.userName });
+        });
+
+        it("sets no cookie when the login fails", async () => {
+            const res = await request(server)
+                .post("/api/users/login")
+                .send({ userId: testUser.userId, password: "wrong-password" });
+            expect(res.status).toBe(401);
+            expect(res.get("Set-Cookie")).toBeUndefined();
+        });
+
         it("returns 401 on wrong password", async () => {
             const res = await request(server)
                 .post("/api/users/login")
@@ -192,7 +224,7 @@ describe("User API Endpoints", () => {
         });
 
         it("lets two users with the same name each log in with their own ID", async () => {
-            const namesake = { ...testUser, userId: 987654321, password: "Other5678!" };
+            const namesake = { ...testUser, userId: "987654321", password: "Other5678!" };
             expect((await request(server).post("/api/users").send(namesake)).status).toBe(201);
 
             const first = await request(server)
@@ -209,7 +241,7 @@ describe("User API Endpoints", () => {
         });
 
         it("keeps the spaces in a password exactly as typed", async () => {
-            const spaced = { userId: 111111111, userName: "spaced", password: "  pass word  " };
+            const spaced = { userId: "111111111", userName: "spaced", password: "  pass word  " };
             expect((await request(server).post("/api/users").send(spaced)).status).toBe(201);
 
             const exact = await request(server)
@@ -226,7 +258,7 @@ describe("User API Endpoints", () => {
         it("fails for a user that does not exist", async () => {
             const res = await request(server)
                 .post("/api/users/login")
-                .send({ userId: 999999998, password: "Test1234!" });
+                .send({ userId: "999999998", password: "Test1234!" });
             expect([401, 404]).toContain(res.status);
         });
 
@@ -248,6 +280,90 @@ describe("User API Endpoints", () => {
     });
 
     // ---------------------------------------------------------------
+    describe("POST /api/users/logout", () => {
+        it("clears the login cookie", async () => {
+            const res = await request(server).post("/api/users/logout");
+
+            expect(res.status).toBe(204);
+            expect(res.get("Set-Cookie")?.[0]).toMatch(/^token=;.*Expires=Thu, 01 Jan 1970/);
+        });
+    });
+
+    // ---------------------------------------------------------------
+    describe("GET /api/users (search)", () => {
+        const me = { userId: "200000001", userName: "Searcher" };
+        const asMe = () => `token=${jwt.sign(me, config.JWT_SECRET, { expiresIn: "1h" })}`;
+        const search = (query: string) => request(server).get(`/api/users${query}`).set("Cookie", asMe());
+
+        beforeAll(async () => {
+            await userModel.insertMany([
+                { ...me, password: "x" },
+                { userId: "200000002", userName: "Dana Cohen", password: "x" },
+                { userId: "200000003", userName: "dan levi", password: "x" },
+                { userId: "300000004", userName: "Avi (A.B.)", password: "x" },
+            ]);
+        });
+
+        afterAll(async () => {
+            await userModel.deleteMany({ userId: { $in: ["200000001", "200000002", "200000003", "300000004"] } });
+        });
+
+        it("finds names that contain the text, in any case, sorted by name", async () => {
+            const res = await search("?search=DAN");
+
+            expect(res.status).toBe(200);
+            expect(res.body).toEqual([
+                { userId: "200000002", userName: "Dana Cohen" },
+                { userId: "200000003", userName: "dan levi" },
+            ]);
+        });
+
+        it("finds by the start of the ID, and never returns the searcher", async () => {
+            const res = await search("?search=2000000");
+
+            expect((res.body as { userId: string }[]).map((user) => user.userId)).toEqual(["200000002", "200000003"]);
+        });
+
+        it("treats regex characters as plain text", async () => {
+            const res = await search("?search=(A.B.)");
+            expect(res.body).toEqual([{ userId: "300000004", userName: "Avi (A.B.)" }]);
+
+            const none = await search("?search=.*");
+            expect(none.body).toEqual([]);
+        });
+
+        it("looks up names by a list of IDs", async () => {
+            const res = await search("?ids=300000004,200000002,999999990");
+
+            expect(res.body).toEqual([
+                { userId: "300000004", userName: "Avi (A.B.)" },
+                { userId: "200000002", userName: "Dana Cohen" },
+            ]);
+        });
+
+        it("returns at most limit users and never the password", async () => {
+            const res = await search("?limit=1");
+
+            const users = res.body as Record<string, unknown>[];
+            expect(users).toHaveLength(1);
+            expect(Object.keys(users[0] ?? {}).sort()).toEqual(["userId", "userName"]);
+        });
+
+        it.each([["?limit=0"], ["?limit=51"], ["?ids=123"], ["?search="], [`?search=${"a".repeat(51)}`]])(
+            "rejects %s with 400",
+            async (query) => {
+                const res = await search(query);
+                expect(res.status).toBe(400);
+            }
+        );
+
+        it("needs a token", async () => {
+            const res = await request(server).get("/api/users?search=dan");
+            expect(res.status).toBe(401);
+        });
+    });
+
+    // ---------------------------------------------------------------
     describe("GET /api/users/profile", () => {
         it("returns 200 with the user when the token is valid", async () => {
             const token = jwt.sign({ userId: testUser.userId, userName: testUser.userName }, config.JWT_SECRET, {
@@ -259,6 +375,19 @@ describe("User API Endpoints", () => {
             expect(res.status).toBe(200);
             expect(res.body).toHaveProperty("userId", testUser.userId);
             expect(res.body).not.toHaveProperty("password");
+        });
+
+        it("accepts the token from the login cookie", async () => {
+            const login = await request(server)
+                .post("/api/users/login")
+                .send({ userId: testUser.userId, password: testUser.password });
+
+            const res = await request(server)
+                .get("/api/users/profile")
+                .set("Cookie", login.get("Set-Cookie") ?? []);
+
+            expect(res.status).toBe(200);
+            expect(res.body).toHaveProperty("userId", testUser.userId);
         });
 
         it("returns 401 without a token", async () => {
@@ -290,7 +419,7 @@ describe("User API Endpoints", () => {
         });
 
         it("returns 404 when the user does not exist", async () => {
-            const token = jwt.sign({ userId: 999999998, userName: "ghost" }, config.JWT_SECRET, { expiresIn: "1h" });
+            const token = jwt.sign({ userId: "999999998", userName: "ghost" }, config.JWT_SECRET, { expiresIn: "1h" });
 
             const res = await request(server).get("/api/users/profile").set("Authorization", `Bearer ${token}`);
             expect(res.status).toBe(404);

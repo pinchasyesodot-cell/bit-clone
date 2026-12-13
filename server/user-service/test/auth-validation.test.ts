@@ -3,7 +3,7 @@ import jwt from "jsonwebtoken";
 import server from "../src/server.js";
 import { config } from "../src/config/env.js";
 
-const validUser = { userId: 123456789, userName: "dana", password: "Test1234!" };
+const validUser = { userId: "123456789", userName: "dana", password: "Test1234!" };
 
 const sign = (payload: object, secret: string = config.JWT_SECRET, options: jwt.SignOptions = {}): string =>
     jwt.sign(payload, secret, options);
@@ -15,7 +15,7 @@ const getProfile = (authorization?: string) => {
 
 describe("validation messages reach the client", () => {
     it.each([
-        ["a userId that is too short", { ...validUser, userId: 5 }, /9 digits/],
+        ["a userId that is too short", { ...validUser, userId: "5" }, /9 digits/],
         ["a password longer than 72 characters", { ...validUser, password: "a".repeat(73) }, /at most 72/],
         ["a password in Hebrew letters", { ...validUser, password: "שלום123456" }, /only English letters/],
         ["a password shorter than 6 characters", { ...validUser, password: "12345" }, /at least 6/],
@@ -30,7 +30,7 @@ describe("validation messages reach the client", () => {
     it("POST /api/users/login with an empty body answers 400 with the reason", async () => {
         const res = await request(server).post("/api/users/login").send({});
         expect(res.status).toBe(400);
-        expect((res.body as { error: string }).error).toMatch(/userId/);
+        expect((res.body as { error: string }).error).toMatch(/User ID/);
     });
 });
 
@@ -56,8 +56,8 @@ describe("GET /api/users/profile rejects bad credentials before touching the dat
             "Unauthorized: Token expired",
         ],
         ["a valid token without a userId", `Bearer ${sign({ userName: "dana" })}`, "Invalid token"],
-        ["a valid token whose userId is not a number", `Bearer ${sign({ userId: "abc" })}`, "Invalid token"],
-        ["a valid token whose userId is not an integer", `Bearer ${sign({ userId: 1.5 })}`, "Invalid token"],
+        ["a valid token whose userId is not 9 digits", `Bearer ${sign({ userId: "abc" })}`, "Invalid token"],
+        ["a valid token whose userId is a number", `Bearer ${sign({ userId: 123456789 })}`, "Invalid token"],
     ])("answers 401 for %s, says why and nothing more", async (_label, authorization, error) => {
         const res = await getProfile(authorization);
         expect(res.status).toBe(401);
