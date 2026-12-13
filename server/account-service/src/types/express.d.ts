@@ -1,5 +1,6 @@
 export interface TokenPayload {
-    userId: number;
+    // 9 digits, as a string (see USER_ID_PATTERN)
+    userId: string;
 }
 
 declare global {

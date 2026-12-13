@@ -25,6 +25,8 @@ class Server {
         this.app.use(
             cors({
                 origin: config.URL_CLIENT,
+                // the browser sends the login cookie only when the server allows credentials
+                credentials: true,
                 exposedHeaders: ["Authorization"],
             })
         );

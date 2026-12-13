@@ -11,12 +11,12 @@ jest.setTimeout(120_000);
 
 let replSet: MongoMemoryReplSet;
 
-const USER_ID = 123456789;
+const USER_ID = "012345678";
 const SECRET = process.env.JWT_SECRET!;
 const INTERNAL_KEY = process.env.INTERNAL_API_KEY!;
 const SAGA_ID = "0193f2a4-6b1c-7d3e-a1b2-c3d4e5f60718";
 
-const tokenFor = (userId: number, options: jwt.SignOptions = {}, secret = SECRET): string =>
+const tokenFor = (userId: unknown, options: jwt.SignOptions = {}, secret = SECRET): string =>
     jwt.sign({ userId }, secret, { algorithm: "HS256", expiresIn: "1h", ...options });
 
 beforeAll(async () => {
@@ -34,7 +34,7 @@ beforeEach(async () => {
     await AccountModel.deleteMany({});
     await AccountModel.create({
         accountNumber: "100000000001",
-        userId: String(USER_ID),
+        userId: USER_ID,
         balance: 2_500,
         type: AccountType.CHECKING,
     });
@@ -47,7 +47,7 @@ describe("GET /api/accounts/me", () => {
             .set("Authorization", `Bearer ${tokenFor(USER_ID)}`);
 
         expect(res.status).toBe(200);
-        expect(res.body).toMatchObject({ userId: String(USER_ID), balance: 2_500, accountNumber: "100000000001" });
+        expect(res.body).toMatchObject({ userId: USER_ID, balance: 2_500, accountNumber: "100000000001" });
         expect(res.body).not.toHaveProperty("_id");
         expect(res.body).not.toHaveProperty("__v");
     });
@@ -55,7 +55,7 @@ describe("GET /api/accounts/me", () => {
     it("returns 404 when the user has no account yet", async () => {
         const res = await request(app)
             .get("/api/accounts/me")
-            .set("Authorization", `Bearer ${tokenFor(987654321)}`);
+            .set("Authorization", `Bearer ${tokenFor("987654321")}`);
 
         expect(res.status).toBe(404);
     });
@@ -81,6 +81,36 @@ describe("GET /api/accounts/me", () => {
 
         expect(res.status).toBe(401);
         expect(res.body).toEqual({ error });
+    });
+
+    it("reads the token from the login cookie when there is no Authorization header", async () => {
+        const res = await request(app)
+            .get("/api/accounts/me")
+            .set("Cookie", `token=${tokenFor(USER_ID)}`);
+
+        expect(res.status).toBe(200);
+        expect(res.body).toMatchObject({ userId: USER_ID });
+    });
+
+    it.each([
+        ["a number", 123456789],
+        ["not 9 digits", "12345"],
+    ])("rejects a token whose userId is %s", async (_case, userId) => {
+        const res = await request(app)
+            .get("/api/accounts/me")
+            .set("Authorization", `Bearer ${tokenFor(userId)}`);
+
+        expect(res.status).toBe(401);
+    });
+
+    it("allows the client's origin to send credentials", async () => {
+        const res = await request(app)
+            .options("/api/accounts/me")
+            .set("Origin", "http://localhost:3000")
+            .set("Access-Control-Request-Method", "GET");
+
+        expect(res.headers["access-control-allow-origin"]).toBe("http://localhost:3000");
+        expect(res.headers["access-control-allow-credentials"]).toBe("true");
     });
 });
 

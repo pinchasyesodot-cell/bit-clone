@@ -12,7 +12,7 @@ export class AccountController {
 
     static getMyAccount = wrapAsync(async (req: Request, res: Response): Promise<void> => {
         if (!req.user) throw new AppError("Unauthorized", 401);
-        const account = await AccountService.getMyAccount(String(req.user.userId));
+        const account = await AccountService.getMyAccount(req.user.userId);
         res.status(200).json(account);
     });
 }
