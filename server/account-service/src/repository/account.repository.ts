@@ -55,13 +55,13 @@ export class AccountRepository {
             .exec();
     };
 
-    static openAccount = async (userId: string, accountNumber: string): Promise<boolean> => {
+    static openAccount = async (userId: string, accountNumber: string, openingBalance: number): Promise<boolean> => {
         const result = await AccountModel.updateOne(
             { userId },
             {
                 $setOnInsert: {
                     accountNumber,
-                    balance: 0,
+                    balance: openingBalance,
                     status: AccountStatus.ACTIVE,
                     type: AccountType.CHECKING,
                 },

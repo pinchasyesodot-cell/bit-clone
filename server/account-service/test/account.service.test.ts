@@ -2,6 +2,7 @@ import { jest } from "@jest/globals";
 import mongoose from "mongoose";
 import { MongoMemoryReplSet } from "mongodb-memory-server";
 import { AccountService } from "../src/services/account.service.js";
+import { config } from "../src/config/env.js";
 import { AccountModel } from "../src/models/account.model.js";
 import { AccountSagaModel } from "../src/models/accountSaga.model.js";
 import { AccountError, AccountStatus, AccountType, StepStatus } from "../src/interfaces/account.types.js";
@@ -335,6 +336,18 @@ describe("openAccount", () => {
         expect(account?.balance).toBe(0);
         expect(account?.status).toBe(AccountStatus.ACTIVE);
         expect(account?.accountNumber).toMatch(/^\d{12}$/);
+    });
+
+    it("opens it with OPENING_BALANCE when that is set (for development)", async () => {
+        const original = config.OPENING_BALANCE;
+        config.OPENING_BALANCE = 1_000_000;
+        try {
+            await AccountService.openAccount(NEW_USER);
+        } finally {
+            config.OPENING_BALANCE = original;
+        }
+
+        expect(await balanceOf(NEW_USER)).toBe(1_000_000);
     });
 
     it("does not open a second account or touch the balance when the event arrives again", async () => {

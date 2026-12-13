@@ -9,6 +9,8 @@ export const config = {
     URL_CLIENT: env.get("URL_CLIENT").required().asUrlObject().origin,
     JWT_SECRET: env.get("JWT_SECRET").required().asString(),
     INTERNAL_API_KEY: env.get("INTERNAL_API_KEY").required().asString(),
+    // Agorot every new account starts with. Keep it 0 in production; set it in development so transfers can be tried.
+    OPENING_BALANCE: env.get("OPENING_BALANCE").default("0").asIntPositive(),
 };
 
 if (config.INTERNAL_API_KEY.length < 32) {

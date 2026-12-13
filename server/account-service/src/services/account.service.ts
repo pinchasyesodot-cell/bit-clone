@@ -11,6 +11,7 @@ import { type AccountsSagaState, type Saga, ALREADY_CREDITED } from "../interfac
 import { AccountSagaRepository } from "../repository/accountSaga.repository.js";
 import { withTransaction } from "../utils/transaction.js";
 import { NotFound } from "../utils/AppError.js";
+import { config } from "../config/env.js";
 import { generateAccountNumber } from "../utils/accountNumber.js";
 import { isDuplicateKey } from "../utils/mongoErrors.js";
 
@@ -137,7 +138,7 @@ export class AccountService {
 
     static openAccount = async (userId: string): Promise<boolean> => {
         try {
-            return await AccountRepository.openAccount(userId, generateAccountNumber());
+            return await AccountRepository.openAccount(userId, generateAccountNumber(), config.OPENING_BALANCE);
         } catch (error) {
             if (isDuplicateKey(error, "userId")) return false;
             throw error;
