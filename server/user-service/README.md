@@ -54,7 +54,7 @@ Known gap: if user-service stops between saving the user and publishing, the use
 | `MONGO_URI`        | MongoDB connection string                                                                                                      |
 | `JWT_SECRET`       | signing secret, must be the same in every service that verifies tokens                                                         |
 | `URL_CLIENT`       | allowed browser origin (browsers are blocked when it is missing)                                                               |
-| `RABBITMQ_URI`     | RabbitMQ connection string, with the user and password from `server/rabbitmq/.env`                                             |
+| `RABBITMQ_URI`     | RabbitMQ connection string, with the user and password from `server/.env` (`RABBITMQ_USER`, `RABBITMQ_PASS`)                   |
 | `COOKIE_SECURE`    | `true` to send the login cookie over HTTPS only (optional, default `false`; turn it on wherever the site is served over HTTPS) |
 | `LOGIN_RATE_LIMIT` | failed logins allowed per address and user ID in 15 minutes (optional, default 5)                                              |
 
@@ -78,16 +78,7 @@ Tests (no database or broker needed: MongoDB runs in memory, RabbitMQ is faked):
 npm run test:ci
 ```
 
-Docker, from the `server` folder:
-
-```
-cp user-service/.env.example user-service/.env
-cp user-service/.env.docker.example user-service/.env.docker
-cp rabbitmq/.env.example rabbitmq/.env
-docker compose up --build
-```
-
-The API is then available through nginx at `http://localhost/api/users`. MongoDB is published on `127.0.0.1:27018` only.
+Docker: the whole system runs from the `server` folder, see [server/README.md](../README.md). The API is then available through nginx at `http://localhost/api/users`. MongoDB is published on `127.0.0.1:27018` only.
 
 ## Checks
 

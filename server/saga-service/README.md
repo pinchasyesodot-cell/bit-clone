@@ -173,15 +173,7 @@ Tests (no database or broker needed, except `saga.repository.test.ts`, which dow
 npm run test:ci
 ```
 
-Docker, from the `server` folder:
-
-```
-cp saga-service/.env.example saga-service/.env
-cp saga-service/.env.docker.example saga-service/.env.docker
-docker compose up --build
-```
-
-The RabbitMQ management UI is at `http://localhost:15672` (localhost only) with the credentials from `.env.docker`. Until the accounts service exists a transfer stays `PENDING`, because the saga cannot ask it what happened.
+Docker: the whole system runs from the `server` folder, see [server/README.md](../README.md). The RabbitMQ management UI is at `http://localhost:15672` (localhost only) with `RABBITMQ_USER` and `RABBITMQ_PASS` from `server/.env`.
 
 ## Checks
 
