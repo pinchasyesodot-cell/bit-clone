@@ -1,3 +1,33 @@
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-mongo-healthcheck: &mongo-healthcheck
+  test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ ping: 1 })"]
+  interval: 5s
+  timeout: 5s
+  retries: 5
+  start_period: 10s
+
+x-node-healthcheck: &node-healthcheck
+  test:
+    [
+      "CMD",
+      "node",
+      "-e",
+      "fetch('http://127.0.0.1:' + process.env.PORT + '/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+    ]
+  interval: 10s
+  timeout: 5s
+  retries: 5
+  start_period: 10s
+
+x-rabbitmq-uri: &rabbitmq-uri amqp://${RABBITMQ_USER:?set RABBITMQ_USER in server/.env}:${RABBITMQ_PASS:?set RABBITMQ_PASS in server/.env}@rabbitmq:5672
+x-jwt-secret: &jwt-secret ${JWT_SECRET:?set JWT_SECRET in server/.env}
+x-internal-api-key: &internal-api-key ${INTERNAL_API_KEY:?set INTERNAL_API_KEY in server/.env}
+
 services:
   # ==============================
   # API gateway
@@ -14,11 +44,7 @@ services:
       - user-service
       - saga-service
       - account-service
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
+    logging: *logging
 
   # ==============================
   # Shared infrastructure
@@ -31,8 +57,9 @@ services:
     ports:
       - "127.0.0.1:5672:5672"
       - "127.0.0.1:15672:15672"
-    env_file:
-      - ./rabbitmq/.env
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:?set RABBITMQ_USER in server/.env}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS:?set RABBITMQ_PASS in server/.env}
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
       interval: 5s
@@ -41,11 +68,7 @@ services:
       start_period: 20s
     volumes:
       - rabbitmq-data:/var/lib/rabbitmq
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
+    logging: *logging
 
   # ==============================
   # User service
@@ -58,17 +81,8 @@ services:
       - "127.0.0.1:27018:27017"
     volumes:
       - user-db-data:/data/db
-    healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ ping: 1 })"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
+    healthcheck: *mongo-healthcheck
+    logging: *logging
 
   user-service:
     build:
@@ -76,30 +90,18 @@ services:
     container_name: user-service
     restart: unless-stopped
     env_file:
-      - ./user-service/.env
       - ./user-service/.env.docker
+    environment:
+      JWT_SECRET: *jwt-secret
+      RABBITMQ_URI: *rabbitmq-uri
+    stop_grace_period: 15s
     depends_on:
       user-db:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
-    healthcheck:
-      test:
-        [
-          "CMD",
-          "node",
-          "-e",
-          "fetch('http://127.0.0.1:' + process.env.PORT + '/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
-        ]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
+    healthcheck: *node-healthcheck
+    logging: *logging
 
   # ==============================
   # Saga orchestrator
@@ -112,17 +114,8 @@ services:
       - "127.0.0.1:27019:27017"
     volumes:
       - saga-db-data:/data/db
-    healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ ping: 1 })"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
+    healthcheck: *mongo-healthcheck
+    logging: *logging
 
   saga-service:
     build:
@@ -130,30 +123,19 @@ services:
     container_name: saga-service
     restart: unless-stopped
     env_file:
-      - ./saga-service/.env
       - ./saga-service/.env.docker
+    environment:
+      JWT_SECRET: *jwt-secret
+      INTERNAL_API_KEY: *internal-api-key
+      RABBITMQ_URI: *rabbitmq-uri
+    stop_grace_period: 15s
     depends_on:
       saga-db:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
-    healthcheck:
-      test:
-        [
-          "CMD",
-          "node",
-          "-e",
-          "fetch('http://127.0.0.1:' + process.env.PORT + '/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
-        ]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
+    healthcheck: *node-healthcheck
+    logging: *logging
 
   # ==============================
   # Account service
@@ -180,11 +162,7 @@ services:
       timeout: 5s
       retries: 20
       start_period: 10s
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
+    logging: *logging
 
   account-service:
     build:
@@ -193,6 +171,10 @@ services:
     restart: unless-stopped
     env_file:
       - ./account-service/.env.docker
+    environment:
+      JWT_SECRET: *jwt-secret
+      INTERNAL_API_KEY: *internal-api-key
+      RABBITMQ_URI: *rabbitmq-uri
     ports:
       - "127.0.0.1:4010:4010"
     stop_grace_period: 15s
@@ -201,26 +183,11 @@ services:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
-    healthcheck:
-      test:
-        [
-          "CMD",
-          "node",
-          "-e",
-          "fetch('http://127.0.0.1:' + process.env.PORT + '/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
-        ]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
+    healthcheck: *node-healthcheck
+    logging: *logging
 
 volumes:
   user-db-data:
-  rabbitmq-data:
   saga-db-data:
   account-db-data:
+  rabbitmq-data:
