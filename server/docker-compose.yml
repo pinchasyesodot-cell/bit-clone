@@ -47,15 +47,7 @@ services:
         max-file: "3"
 
   # ==============================
-  # User Service Ecosystem
-  # ==============================
-
-  # ==============================
-  # Saga Orchestrator Ecosystem
-  # ==============================
-
-  # ==============================
-  # Account Orchestrator Ecosystem
+  # Account Service Ecosystem
   # ==============================
 
   account-db:
