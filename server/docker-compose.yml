@@ -66,7 +66,7 @@ services:
           "mongosh",
           "--quiet",
           "--eval",
-          "try { rs.status().ok } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'localhost:27017' }] }).ok }",
+          "try { rs.status().ok } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'account-db:27017' }] }).ok }",
         ]
       interval: 5s
       timeout: 5s
