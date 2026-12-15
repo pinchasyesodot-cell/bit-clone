@@ -16,7 +16,7 @@ let port: number;
 const openClients: ClientSocket[] = [];
 const SAGA_ID = "0193f2a4-6b1c-7d3e-a1b2-c3d4e5f60718";
 
-const tokenFor = (userId: number): string => jwt.sign({ userId }, config.JWT_SECRET);
+const tokenFor = (userId: string): string => jwt.sign({ userId }, config.JWT_SECRET);
 
 const connect = (token?: string): Promise<ClientSocket> =>
     new Promise((resolve, reject) => {
@@ -63,7 +63,7 @@ describe("SocketService", () => {
     });
 
     it("delivers an event to the connected user", async () => {
-        const client = await connect(tokenFor(111111111));
+        const client = await connect(tokenFor("111111111"));
         const received = nextEvent<{ sagaId: string }>(client, "saga:completed");
 
         socketService.emitToUser("111111111", "saga:completed", { sagaId: SAGA_ID });
@@ -72,8 +72,8 @@ describe("SocketService", () => {
     });
 
     it("does not deliver an event to a different user", async () => {
-        const owner = await connect(tokenFor(111111111));
-        const stranger = await connect(tokenFor(222222222));
+        const owner = await connect(tokenFor("111111111"));
+        const stranger = await connect(tokenFor("222222222"));
         const ownerReceived = nextEvent(owner, "saga:failed");
         const strangerListener = jest.fn();
         stranger.on("saga:failed", strangerListener);
@@ -86,8 +86,8 @@ describe("SocketService", () => {
     });
 
     it("delivers an event to every open tab of the same user", async () => {
-        const tabOne = await connect(tokenFor(111111111));
-        const tabTwo = await connect(tokenFor(111111111));
+        const tabOne = await connect(tokenFor("111111111"));
+        const tabTwo = await connect(tokenFor("111111111"));
         const first = nextEvent(tabOne, "saga:processing");
         const second = nextEvent(tabTwo, "saga:processing");
 

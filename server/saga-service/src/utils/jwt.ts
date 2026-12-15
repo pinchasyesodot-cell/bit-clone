@@ -1,14 +1,17 @@
 import jwt from "jsonwebtoken";
 
+// A user ID is the 9 digits of an Israeli ID, kept as a string so a leading 0 is not lost.
+export const USER_ID_PATTERN = /^\d{9}$/;
+
 export class JWT {
     // Throws jwt.TokenExpiredError or jwt.JsonWebTokenError; errorHandler turns both into a 401.
     static verifyToken = (token: string, secret: jwt.Secret): jwt.JwtPayload | string => {
         return jwt.verify(token, secret, { algorithms: ["HS256"] });
     };
 
-    static getUserId = (token: string, secret: jwt.Secret): number | null => {
+    static getUserId = (token: string, secret: jwt.Secret): string | null => {
         const payload = JWT.verifyToken(token, secret);
-        const userId = typeof payload === "string" ? NaN : Number(payload.userId);
-        return Number.isInteger(userId) ? userId : null;
+        const userId: unknown = typeof payload === "string" ? undefined : payload.userId;
+        return typeof userId === "string" && USER_ID_PATTERN.test(userId) ? userId : null;
     };
 }

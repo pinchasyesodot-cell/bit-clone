@@ -8,6 +8,7 @@ import {
     type UnconfirmedRefund,
 } from "../src/interfaces/SagaType.js";
 import { InvalidMessageError } from "../src/utils/InvalidMessageError.js";
+import { mongo } from "mongoose";
 
 type ResponseHandler = (msg: SagaResponse) => Promise<void>;
 
@@ -20,6 +21,7 @@ const mockFindUnconfirmedRefunds = jest.fn<(cutoff: Date) => Promise<Unconfirmed
 const mockRecordRefundResend = jest.fn<(sagaId: string) => Promise<Saga | null>>();
 const mockFlagForManualReview = jest.fn<(sagaId: string) => Promise<Saga | null>>();
 const mockFindBySagaId = jest.fn<(sagaId: string) => Promise<Saga | null>>();
+const mockFindByIdempotencyKey = jest.fn<(senderId: string, key: string) => Promise<Saga | null>>();
 const mockEmit = jest.fn<(userId: string, event: string, data: unknown) => void>();
 const mockAccountsGet = jest.fn<(url: string) => Promise<{ data: AccountsSagaState }>>();
 const mockLogger = { info: jest.fn(), warn: jest.fn(), error: jest.fn() };
@@ -36,6 +38,7 @@ jest.unstable_mockModule("../src/repository/saga.repository.js", () => ({
         recordRefundResend: mockRecordRefundResend,
         flagForManualReview: mockFlagForManualReview,
         findBySagaId: mockFindBySagaId,
+        findByIdempotencyKey: mockFindByIdempotencyKey,
     },
 }));
 jest.unstable_mockModule("../src/service/socket.service.js", () => ({
@@ -94,6 +97,7 @@ beforeEach(() => {
         Promise.resolve(makeSaga({ sagaId, status: SagaStatus.COMPENSATING }))
     );
     mockFindBySagaId.mockResolvedValue(null);
+    mockFindByIdempotencyKey.mockResolvedValue(null);
 });
 
 describe("createSaga", () => {
@@ -129,6 +133,35 @@ describe("createSaga", () => {
         expect(mockPublish).toHaveBeenCalledTimes(2);
         expect(mockPublish).toHaveBeenLastCalledWith("debit_queue", { type: "DEBIT_COMMAND", payload: saga });
         expect(mockLogger.error).not.toHaveBeenCalled();
+    });
+
+    describe("two approvals of the same request at the same time", () => {
+        const REQUEST_ID = "0193f2a4-6b1c-7d3e-a1b2-000000000001";
+        const fromRequest = { senderId: SENDER, receiverId: "222222222", amount: 100, requestId: REQUEST_ID };
+        const duplicateOn = (keyPattern: Record<string, number>) =>
+            new mongo.MongoServerError({ message: "E11000 duplicate key error", code: 11000, keyPattern });
+
+        it.each([
+            ["requestId", { requestId: 1 }],
+            ["idempotencyKey", { senderId: 1, idempotencyKey: 1 }],
+        ])("returns the saga the other one stored when MongoDB reports %s", async (_label, keyPattern) => {
+            const stored = makeSaga({ requestId: REQUEST_ID, idempotencyKey: REQUEST_ID });
+            mockCreate.mockRejectedValue(duplicateOn(keyPattern));
+            mockFindByIdempotencyKey.mockResolvedValueOnce(null).mockResolvedValueOnce(stored);
+
+            const result = await SagaManager.createSaga(fromRequest, REQUEST_ID);
+
+            expect(result).toEqual({ saga: stored, created: false });
+            expect(mockFindByIdempotencyKey).toHaveBeenLastCalledWith(SENDER, REQUEST_ID);
+            expect(mockPublish).not.toHaveBeenCalled();
+        });
+
+        it("still throws a duplicate on any other index", async () => {
+            mockCreate.mockRejectedValue(duplicateOn({ sagaId: 1 }));
+
+            await expect(SagaManager.createSaga(fromRequest, REQUEST_ID)).rejects.toMatchObject({ code: 11000 });
+            expect(mockPublish).not.toHaveBeenCalled();
+        });
     });
 
     it("refuses to send money to yourself and touches nothing", async () => {
@@ -183,7 +216,17 @@ describe("consuming replies: the happy path", () => {
 
         expect(mockPublish).toHaveBeenCalledTimes(2);
         expect(mockPublish).toHaveBeenLastCalledWith("credit_queue", { type: "CREDIT_COMMAND", payload: processing });
-        expect(mockEmit).toHaveBeenCalledTimes(1);
+        // one event for each side of the transfer, and none for the redelivery
+        expect(mockEmit).toHaveBeenCalledTimes(2);
+    });
+
+    it("tells both the sender and the receiver about every step", async () => {
+        await receive("CREDIT_RESPONSE", true);
+
+        const completed = makeSaga({ status: SagaStatus.COMPLETED });
+        expect(mockEmit).toHaveBeenCalledTimes(2);
+        expect(mockEmit).toHaveBeenCalledWith(SENDER, "saga:completed", completed);
+        expect(mockEmit).toHaveBeenCalledWith("222222222", "saga:completed", completed);
     });
 
     it("logs every status change with the sagaId and the new status", async () => {

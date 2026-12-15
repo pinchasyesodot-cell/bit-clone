@@ -29,7 +29,7 @@ jest.unstable_mockModule("../src/utils/logger.js", () => ({
 const { default: request } = await import("supertest");
 const { default: server } = await import("../src/server.js");
 
-const transferFrom = (userId: number) =>
+const transferFrom = (userId: string) =>
     request(server)
         .post("/api/saga")
         .set("Authorization", `Bearer ${jwt.sign({ userId }, process.env.JWT_SECRET!)}`)
@@ -42,10 +42,10 @@ beforeEach(() => {
 
 describe("transfer rate limit", () => {
     it("allows up to the limit, then answers 429 without creating a saga", async () => {
-        expect((await transferFrom(111111111)).status).toBe(201);
-        expect((await transferFrom(111111111)).status).toBe(201);
+        expect((await transferFrom("111111111")).status).toBe(201);
+        expect((await transferFrom("111111111")).status).toBe(201);
 
-        const blocked = await transferFrom(111111111);
+        const blocked = await transferFrom("111111111");
 
         expect(blocked.status).toBe(429);
         expect(blocked.body).toEqual({ error: "Too many transfers, try again in a minute" });
@@ -53,6 +53,6 @@ describe("transfer rate limit", () => {
     });
 
     it("counts each user separately", async () => {
-        expect((await transferFrom(222222222)).status).toBe(201);
+        expect((await transferFrom("222222222")).status).toBe(201);
     });
 });

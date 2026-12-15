@@ -7,6 +7,7 @@ import { mongo } from "mongoose";
 const mockPublish = jest.fn<(queue: string, message: unknown) => Promise<void>>();
 const mockCreate = jest.fn<(saga: Saga) => Promise<Saga>>();
 const mockFind = jest.fn<(senderId: string, idempotencyKey: string) => Promise<Saga | null>>();
+const mockFindBySagaId = jest.fn<(sagaId: string) => Promise<Saga | null>>();
 
 jest.unstable_mockModule("../src/config/rabbitmq.js", () => ({
     rabbitMQConfig: { publishMessage: mockPublish, consumeMessages: jest.fn() },
@@ -20,7 +21,7 @@ jest.unstable_mockModule("../src/repository/saga.repository.js", () => ({
         findUnconfirmedRefunds: jest.fn(),
         recordRefundResend: jest.fn(),
         flagForManualReview: jest.fn(),
-        findBySagaId: jest.fn(),
+        findBySagaId: mockFindBySagaId,
     },
 }));
 jest.unstable_mockModule("../src/utils/logger.js", () => ({
@@ -30,7 +31,7 @@ jest.unstable_mockModule("../src/utils/logger.js", () => ({
 const { default: request } = await import("supertest");
 const { default: server } = await import("../src/server.js");
 
-const SENDER_ID = 123456789;
+const SENDER_ID = "123456789";
 const KEY = "0193f2a4-6b1c-7d3e-a1b2-c3d4e5f60718";
 const token = jwt.sign({ userId: SENDER_ID }, config.JWT_SECRET);
 
@@ -53,7 +54,7 @@ describe("POST /api/saga", () => {
 
         expect(res.status).toBe(201);
         expect(res.body).toMatchObject({
-            senderId: String(SENDER_ID),
+            senderId: SENDER_ID,
             receiverId: "987654321",
             amount: 150,
             status: "PENDING",
@@ -103,7 +104,7 @@ describe("POST /api/saga", () => {
     });
 
     it("rejects sending money to yourself", async () => {
-        const res = await postSaga({ receiverId: String(SENDER_ID), amount: 10 });
+        const res = await postSaga({ receiverId: SENDER_ID, amount: 10 });
         expect(res.status).toBe(400);
         expect(res.body).toEqual({ error: "Cannot send money to yourself" });
         expect(mockCreate).not.toHaveBeenCalled();
@@ -129,7 +130,7 @@ describe("POST /api/saga", () => {
     });
 
     it("returns a JSON 404 for an unknown route", async () => {
-        const res = await request(server).get("/api/saga/does-not-exist");
+        const res = await request(server).get("/api/does-not-exist");
         expect(res.status).toBe(404);
         expect(res.body).toEqual({ error: "Route not found" });
     });
@@ -137,7 +138,7 @@ describe("POST /api/saga", () => {
     describe("Idempotency-Key", () => {
         const existing = {
             sagaId: "x",
-            senderId: String(SENDER_ID),
+            senderId: SENDER_ID,
             receiverId: "987654321",
             amount: 150,
             status: SagaStatus.PENDING,
@@ -197,5 +198,53 @@ describe("POST /api/saga", () => {
             expect(res.status).toBe(201);
             expect(mockFind).not.toHaveBeenCalled();
         });
+    });
+});
+
+describe("GET /api/saga/:sagaId", () => {
+    const saga: Saga = {
+        sagaId: KEY,
+        senderId: SENDER_ID,
+        receiverId: "987654321",
+        amount: 150,
+        status: SagaStatus.COMPLETED,
+    };
+    const getAs = (userId: string, sagaId = KEY) =>
+        request(server)
+            .get(`/api/saga/${sagaId}`)
+            .set("Authorization", `Bearer ${jwt.sign({ userId }, config.JWT_SECRET)}`);
+
+    beforeEach(() => {
+        mockFindBySagaId.mockResolvedValue(saga);
+    });
+
+    it.each([
+        ["the sender", SENDER_ID],
+        ["the receiver", "987654321"],
+    ])("shows the saga to %s", async (_label, userId) => {
+        const res = await getAs(userId);
+        expect(res.status).toBe(200);
+        expect(res.body).toEqual(saga);
+    });
+
+    it("answers 404 to anyone else, as for a saga that does not exist", async () => {
+        const stranger = await getAs("555555555");
+        mockFindBySagaId.mockResolvedValue(null);
+        const missing = await getAs(SENDER_ID);
+
+        expect(stranger.status).toBe(404);
+        expect(missing.status).toBe(404);
+        expect(stranger.body).toEqual(missing.body);
+    });
+
+    it("answers 400 to an id that is not a UUID v7, without reading the database", async () => {
+        const res = await getAs(SENDER_ID, "not-a-uuid");
+        expect(res.status).toBe(400);
+        expect(mockFindBySagaId).not.toHaveBeenCalled();
+    });
+
+    it("needs a token", async () => {
+        const res = await request(server).get(`/api/saga/${KEY}`);
+        expect(res.status).toBe(401);
     });
 });

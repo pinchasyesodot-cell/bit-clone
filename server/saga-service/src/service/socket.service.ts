@@ -13,6 +13,7 @@ class SocketService {
             cors: {
                 origin: config.URL_CLIENT,
                 methods: ["GET", "POST"],
+                credentials: true,
             },
         });
 

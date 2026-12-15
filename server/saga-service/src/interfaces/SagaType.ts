@@ -13,6 +13,8 @@ export interface Saga {
     amount: number;
     status: SagaStatus;
     idempotencyKey?: string;
+    // Set when the transfer was started by approving a request.
+    requestId?: string;
 }
 
 // Bookkeeping the orchestrator keeps for itself: never sent to account-service or to the client.

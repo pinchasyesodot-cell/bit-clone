@@ -3,6 +3,7 @@ import database from "./config/db.js";
 import { config } from "./config/env.js";
 import { rabbitMQConfig } from "./config/rabbitmq.js";
 import { SagaManager } from "./managers/saga.manager.js";
+import { RequestManager } from "./managers/request.manager.js";
 import socketIo from "./service/socket.service.js";
 import { closeServer, registerGracefulShutdown } from "./utils/gracefulShutdown.js";
 import { logger } from "./utils/logger.js";
@@ -16,7 +17,10 @@ try {
     });
     socketIo.initSocket(app);
     await SagaManager.consumeSagaMessages();
-    const timeoutCheck = setInterval(() => void SagaManager.handleTimeouts(), 3000);
+    const timeoutCheck = setInterval(() => {
+        void SagaManager.handleTimeouts();
+        void RequestManager.startMissingSagas();
+    }, 3000);
     timeoutCheck.unref();
 
     registerGracefulShutdown([

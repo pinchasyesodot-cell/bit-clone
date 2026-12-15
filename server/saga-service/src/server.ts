@@ -5,6 +5,7 @@ import { config } from "./config/env.js";
 import { logger } from "./utils/logger.js";
 import database from "./config/db.js";
 import sagaRouter from "./router/saga.router.js";
+import requestRouter from "./router/request.router.js";
 import { errorHandler } from "./middlewares/errorHandler.js";
 import { NotFound } from "./utils/AppError.js";
 
@@ -25,6 +26,8 @@ class Server {
         this.app.use(
             cors({
                 origin: config.URL_CLIENT,
+                // the browser sends the login cookie only when the server allows credentials
+                credentials: true,
                 exposedHeaders: ["Authorization"],
             })
         );
@@ -50,6 +53,7 @@ class Server {
 
     private initRoutes = (): void => {
         this.app.use("/api/saga", sagaRouter);
+        this.app.use("/api/requests", requestRouter);
     };
 
     private initErrorHandling = (): void => {
