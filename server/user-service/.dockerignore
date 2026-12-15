@@ -1,0 +1,10 @@
+node_modules
+dist
+logs
+test
+.git
+.env*
+eslint.config.js
+.gitignore
+.prettierrc
+jest.config.ts

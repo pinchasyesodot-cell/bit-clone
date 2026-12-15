@@ -1,27 +1,28 @@
 services:
   # ==============================
-  # API Gateway / Reverse Proxy
+  # API gateway
   # ==============================
-
   nginx:
     image: nginx:1.30-alpine
+    restart: unless-stopped
     container_name: nginx_server
     ports:
       - "127.0.0.1:80:80"
     volumes:
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
     depends_on:
+      - user-service
+      - saga-service
       - account-service
     logging:
-      driver: "json-file"
+      driver: json-file
       options:
         max-size: "10m"
         max-file: "3"
 
   # ==============================
-  # Shared Infrastructure
+  # Shared infrastructure
   # ==============================
-
   rabbitmq:
     image: rabbitmq:4.4-management-alpine
     hostname: rabbitmq
@@ -41,15 +42,122 @@ services:
     volumes:
       - rabbitmq-data:/var/lib/rabbitmq
     logging:
-      driver: "json-file"
+      driver: json-file
       options:
         max-size: "10m"
         max-file: "3"
 
   # ==============================
-  # Account Service Ecosystem
+  # User service
   # ==============================
+  user-db:
+    image: mongo:7
+    restart: unless-stopped
+    container_name: db-user-service
+    ports:
+      - "127.0.0.1:27018:27017"
+    volumes:
+      - user-db-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ ping: 1 })"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
+  user-service:
+    build:
+      context: ./user-service
+    container_name: user-service
+    restart: unless-stopped
+    env_file:
+      - ./user-service/.env
+      - ./user-service/.env.docker
+    depends_on:
+      user-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:' + process.env.PORT + '/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # ==============================
+  # Saga orchestrator
+  # ==============================
+  saga-db:
+    image: mongo:7
+    restart: unless-stopped
+    container_name: db-saga-orchestrator
+    ports:
+      - "127.0.0.1:27019:27017"
+    volumes:
+      - saga-db-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ ping: 1 })"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  saga-service:
+    build:
+      context: ./saga-service
+    container_name: saga-service
+    restart: unless-stopped
+    env_file:
+      - ./saga-service/.env
+      - ./saga-service/.env.docker
+    depends_on:
+      saga-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:' + process.env.PORT + '/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # ==============================
+  # Account service
+  # ==============================
   account-db:
     image: mongo:7
     restart: unless-stopped
@@ -73,7 +181,7 @@ services:
       retries: 20
       start_period: 10s
     logging:
-      driver: "json-file"
+      driver: json-file
       options:
         max-size: "10m"
         max-file: "3"
@@ -94,7 +202,7 @@ services:
       rabbitmq:
         condition: service_healthy
     logging:
-      driver: "json-file"
+      driver: json-file
       options:
         max-size: "10m"
         max-file: "3"
@@ -112,5 +220,7 @@ services:
       start_period: 10s
 
 volumes:
-  account-db-data:
+  user-db-data:
   rabbitmq-data:
+  saga-db-data:
+  account-db-data:
