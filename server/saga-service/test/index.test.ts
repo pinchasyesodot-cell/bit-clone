@@ -7,6 +7,7 @@ const calls: string[] = [];
 const mockListen = jest.fn<(port: number, onListening: () => void) => HttpServer>();
 const mockDbConnect = jest.fn<() => Promise<void>>();
 const mockDbDisconnect = jest.fn<() => Promise<void>>();
+const mockRabbitConnect = jest.fn<() => Promise<void>>();
 const mockRabbitClose = jest.fn<() => Promise<void>>();
 const mockSocketInit = jest.fn<(server: HttpServer) => void>();
 const mockSocketClose = jest.fn<() => Promise<void>>();
@@ -27,7 +28,12 @@ jest.unstable_mockModule("../src/config/db.js", () => ({
     default: { connect: mockDbConnect, disconnect: mockDbDisconnect, isConnected: jest.fn() },
 }));
 jest.unstable_mockModule("../src/config/rabbitmq.js", () => ({
-    rabbitMQConfig: { close: mockRabbitClose, consumeMessages: jest.fn(), publishMessage: jest.fn() },
+    rabbitMQConfig: {
+        connect: mockRabbitConnect,
+        close: mockRabbitClose,
+        consumeMessages: jest.fn(),
+        publishMessage: jest.fn(),
+    },
 }));
 jest.unstable_mockModule("../src/service/socket.service.js", () => ({
     default: { initSocket: mockSocketInit, close: mockSocketClose, emitToUser: jest.fn() },
@@ -55,17 +61,24 @@ describe("starting the saga service", () => {
     let startup: string[] = [];
     let listenArgs: unknown[] = [];
     let socketInitArgs: unknown[] = [];
+    // Records the step and resolves, like the real async function would.
+    const record = (event: string) => () => {
+        calls.push(event);
+        return Promise.resolve();
+    };
     let interval: { callback: () => void; delay: number } = { callback: () => undefined, delay: 0 };
 
     beforeAll(async () => {
-        mockDbConnect.mockImplementation(async () => void calls.push("database connects"));
+        mockDbConnect.mockImplementation(record("database connects"));
+        mockDbConnect.mockImplementation(record("database connects"));
+        mockRabbitConnect.mockImplementation(record("rabbitmq connects"));
         mockListen.mockImplementation((_port, onListening) => {
             calls.push("listens");
             onListening();
             return fakeHttpServer;
         });
         mockSocketInit.mockImplementation(() => void calls.push("websocket starts"));
-        mockConsume.mockImplementation(async () => void calls.push("starts reading RabbitMQ"));
+        mockConsume.mockImplementation(record("starts reading RabbitMQ"));
         const setIntervalSpy = jest.spyOn(globalThis, "setInterval");
 
         await import("../src/index.js");
@@ -85,8 +98,14 @@ describe("starting the saga service", () => {
         }
     });
 
-    it("connects the database first, then listens, then starts the websocket and RabbitMQ", () => {
-        expect(startup).toEqual(["database connects", "listens", "websocket starts", "starts reading RabbitMQ"]);
+    it("connects the database and RabbitMQ, then listens, starts the websocket and only then reads RabbitMQ", () => {
+        expect(startup).toEqual([
+            "database connects",
+            "rabbitmq connects",
+            "listens",
+            "websocket starts",
+            "starts reading RabbitMQ",
+        ]);
         expect(listenArgs[0]).toBe(4005);
         expect(socketInitArgs[0]).toBe(fakeHttpServer);
     });
@@ -99,9 +118,9 @@ describe("starting the saga service", () => {
 
     it("on SIGTERM: stops the checks, the websocket clients, the HTTP server, RabbitMQ and then the database", async () => {
         calls.length = 0;
-        mockSocketClose.mockImplementation(async () => void calls.push("websocket clients closed"));
-        mockRabbitClose.mockImplementation(async () => void calls.push("rabbitmq closes"));
-        mockDbDisconnect.mockImplementation(async () => void calls.push("database disconnects"));
+        mockSocketClose.mockImplementation(record("websocket clients closed"));
+        mockRabbitClose.mockImplementation(record("rabbitmq closes"));
+        mockDbDisconnect.mockImplementation(record("database disconnects"));
         jest.spyOn(process, "exit").mockImplementation(((code?: number) => {
             calls.push(`exit ${code}`);
         }) as never);

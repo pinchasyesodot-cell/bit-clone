@@ -1,7 +1,7 @@
 import { model, Schema } from "mongoose";
-import { SagaStatus, type Saga } from "../interfaces/SagaType.js";
+import { SagaStatus, type SagaRecord } from "../interfaces/SagaType.js";
 
-const sagaSchema = new Schema<Saga>(
+const sagaSchema = new Schema<SagaRecord>(
     {
         sagaId: { type: String, required: true, unique: true },
         senderId: { type: String, required: true },
@@ -12,6 +12,10 @@ const sagaSchema = new Schema<Saga>(
             enum: Object.values(SagaStatus),
             default: SagaStatus.PENDING,
         },
+        idempotencyKey: { type: String },
+        // No defaults: a saga only gets these once its refund has to be resent.
+        refundResends: { type: Number, min: 0 },
+        needsManualReview: { type: Boolean },
     },
     {
         timestamps: true,
@@ -21,6 +25,8 @@ const sagaSchema = new Schema<Saga>(
                 delete ret.updatedAt;
                 delete ret.createdAt;
                 delete ret._id;
+                delete ret.refundResends;
+                delete ret.needsManualReview;
                 return ret;
             },
         },
@@ -28,5 +34,9 @@ const sagaSchema = new Schema<Saga>(
 );
 
 sagaSchema.index({ status: 1, updatedAt: 1 });
+sagaSchema.index(
+    { senderId: 1, idempotencyKey: 1 },
+    { unique: true, partialFilterExpression: { idempotencyKey: { $type: "string" } } }
+);
 
-export const sagaModel = model<Saga>("Saga", sagaSchema);
+export const sagaModel = model<SagaRecord>("Saga", sagaSchema);
