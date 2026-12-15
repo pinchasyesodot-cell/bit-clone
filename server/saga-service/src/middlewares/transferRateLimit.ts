@@ -8,6 +8,6 @@ export const transferRateLimit = rateLimit({
     standardHeaders: "draft-8",
     legacyHeaders: false,
     // Runs after validateToken, so the limit is per user, not per IP.
-    keyGenerator: (req) => String(req.user?.userId),
+    keyGenerator: (req) => req.user?.userId ?? "",
     handler: (_req, _res, next) => next(new AppError("Too many transfers, try again in a minute", 429)),
 });

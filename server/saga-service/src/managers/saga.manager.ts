@@ -12,7 +12,7 @@ import { rabbitMQConfig } from "../config/rabbitmq.js";
 import { api } from "../api/base.api.js";
 import { logger } from "../utils/logger.js";
 import socketIo from "../service/socket.service.js";
-import { AppError } from "../utils/AppError.js";
+import { AppError, NotFound } from "../utils/AppError.js";
 import { isDuplicateKey } from "../utils/mongoErrors.js";
 import { validateMessage } from "../validations/validateMessage.js";
 import { sagaResponseSchema } from "../validations/sagaResponse.validation.js";
@@ -57,7 +57,12 @@ export class SagaManager {
                 ...(idempotencyKey && { idempotencyKey }),
             });
         } catch (error) {
-            if (idempotencyKey && isDuplicateKey(error, "idempotencyKey")) {
+            // Two requests with the same key raced, and the other one stored its saga first. An approved request
+            // uses its requestId as the key, and MongoDB may report either unique index, so both mean "already there".
+            const alreadyStored =
+                isDuplicateKey(error, "idempotencyKey") ||
+                (saga.requestId !== undefined && isDuplicateKey(error, "requestId"));
+            if (idempotencyKey && alreadyStored) {
                 const existing = await SagaRepository.findByIdempotencyKey(saga.senderId, idempotencyKey);
                 if (existing) return this.replay(existing, saga);
             }
@@ -95,6 +100,15 @@ export class SagaManager {
         }
     };
 
+    // Only the two sides of a transfer may see it; anyone else gets the same 404 as for a missing saga.
+    static getForUser = async (userId: string, sagaId: string): Promise<Saga> => {
+        const saga = await SagaRepository.findBySagaId(sagaId);
+        if (!saga || (saga.senderId !== userId && saga.receiverId !== userId)) {
+            throw new NotFound("Saga not found");
+        }
+        return saga;
+    };
+
     private static replay = (existing: Saga, request: SagaWithoutIdAndStatus): { saga: Saga; created: boolean } => {
         if (existing.receiverId !== request.receiverId || existing.amount !== request.amount) {
             throw new AppError("This Idempotency-Key was already used for a different transfer", 422);
@@ -102,10 +116,12 @@ export class SagaManager {
         return { saga: existing, created: false };
     };
 
+    // Both sides hear every step: the sender sees the money leave, the receiver sees it arrive.
     private static announce = (saga: Saga): void => {
         logger.info("Saga status changed", { sagaId: saga.sagaId, status: saga.status });
         if (saga.status === SagaStatus.PENDING) return;
         socketIo.emitToUser(saga.senderId, STATUS_EVENTS[saga.status], saga);
+        socketIo.emitToUser(saga.receiverId, STATUS_EVENTS[saga.status], saga);
     };
 
     private static ignoreStale = (

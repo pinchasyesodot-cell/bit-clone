@@ -14,11 +14,14 @@ export class SagaController {
             throw new AppError("Idempotency-Key must be a UUID", 400);
         }
         const body = req.body as bodySaga;
-        const { saga, created } = await SagaManager.createSaga(
-            { ...body, senderId: String(req.user.userId) },
-            idempotencyKey
-        );
+        const { saga, created } = await SagaManager.createSaga({ ...body, senderId: req.user.userId }, idempotencyKey);
 
         res.status(created ? 201 : 200).json(saga);
+    });
+
+    static getSaga = wrapAsync(async (req: Request<{ sagaId: string }>, res: Response) => {
+        if (!req.user) throw new AppError("Unauthorized", 401);
+        const saga = await SagaManager.getForUser(req.user.userId, req.params.sagaId);
+        res.status(200).json(saga);
     });
 }

@@ -18,7 +18,7 @@ describe("SocketService.close", () => {
         await new Promise<void>((resolve) => httpServer.listen(0, resolve));
         const port = (httpServer.address() as AddressInfo).port;
         const client = connectClient(`http://localhost:${port}`, {
-            auth: { token: jwt.sign({ userId: 111111111 }, config.JWT_SECRET) },
+            auth: { token: jwt.sign({ userId: "111111111" }, config.JWT_SECRET) },
             transports: ["websocket"],
             reconnection: false,
         });
