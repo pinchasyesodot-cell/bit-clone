@@ -1,0 +1,33 @@
+name: shared-code
+
+on:
+  push:
+    branches: [main, dev]
+    paths:
+      - "server/*/src/**"
+      - "server/scripts/check-shared.mjs"
+      - ".github/workflows/shared-code.yml"
+  pull_request:
+    paths:
+      - "server/*/src/**"
+      - "server/scripts/check-shared.mjs"
+      - ".github/workflows/shared-code.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Shared files are identical in every service
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      - run: node scripts/check-shared.mjs
+        working-directory: server
