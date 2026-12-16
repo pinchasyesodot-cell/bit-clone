@@ -6,6 +6,8 @@ import "@radix-ui/colors/green.css";
 import "@radix-ui/colors/red.css";
 import "@radix-ui/colors/amber.css";
 import "./globals.scss";
+import { getResources, getT } from "@/i18n/server";
+import { I18nProvider } from "next-i18next/client";
 
 const heebo = Heebo({ subsets: ["hebrew", "latin"], variable: "--font-heebo" });
 
@@ -14,10 +16,15 @@ export const metadata: Metadata = {
     description: "Local money transfers",
 };
 
-const RootLayout = ({ children }: LayoutProps<"/">) => {
+const RootLayout = async ({ children }: LayoutProps<"/">) => {
+    const { i18n, lng } = await getT();
     return (
-        <html lang="he" dir="rtl" className={heebo.variable}>
-            <body>{children}</body>
+        <html lang={lng} dir={i18n.dir(lng)} className={heebo.variable}>
+            <body>
+                <I18nProvider language={lng} resources={getResources(i18n)}>
+                    {children}
+                </I18nProvider>
+            </body>
         </html>
     );
 };
