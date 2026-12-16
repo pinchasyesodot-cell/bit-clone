@@ -175,8 +175,6 @@ services:
       JWT_SECRET: *jwt-secret
       INTERNAL_API_KEY: *internal-api-key
       RABBITMQ_URI: *rabbitmq-uri
-    ports:
-      - "127.0.0.1:4010:4010"
     stop_grace_period: 15s
     depends_on:
       account-db:
