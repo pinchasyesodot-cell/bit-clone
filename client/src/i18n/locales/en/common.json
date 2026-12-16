@@ -1,0 +1,28 @@
+{
+  "nav": {
+    "label": "Main menu",
+    "account": "My account",
+    "requests": "Requests",
+    "users": "Users"
+  },
+  "pages": {
+    "account": {
+      "title": "My account",
+      "description": "Your balance and account details",
+      "placeholder": "Your balance will appear here."
+    },
+    "requests": {
+      "title": "Requests",
+      "description": "Requests you received and requests you sent",
+      "placeholder": "Your requests will appear here."
+    },
+    "users": {
+      "title": "Users",
+      "description": "Find users and send a request",
+      "placeholder": "The user list will appear here."
+    },
+    "login": {
+      "title": "Sign in"
+    }
+  }
+}

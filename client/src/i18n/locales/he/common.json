@@ -1,0 +1,28 @@
+{
+  "nav": {
+    "label": "תפריט ראשי",
+    "account": "החשבון שלי",
+    "requests": "בקשות",
+    "users": "משתמשים"
+  },
+  "pages": {
+    "account": {
+      "title": "החשבון שלי",
+      "description": "היתרה ופרטי החשבון שלך",
+      "placeholder": "כאן תופיע היתרה."
+    },
+    "requests": {
+      "title": "בקשות",
+      "description": "בקשות שקיבלת ובקשות ששלחת",
+      "placeholder": "כאן תופיע רשימת הבקשות."
+    },
+    "users": {
+      "title": "משתמשים",
+      "description": "חיפוש משתמשים ופתיחת בקשה",
+      "placeholder": "כאן תופיע רשימת המשתמשים."
+    },
+    "login": {
+      "title": "התחברות"
+    }
+  }
+}
