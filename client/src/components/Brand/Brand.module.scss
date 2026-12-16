@@ -1,0 +1,20 @@
+@use "../../styles/variables" as *;
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.mark {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: $radius-md;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-size: 18px;
+}

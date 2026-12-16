@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowLeftRight, Users, Wallet } from "lucide-react";
 import styles from "./Sidebar.module.scss";
+import { Brand } from "../Brand/Brand";
 
 const LINKS = [
     { href: "/account", label: "החשבון שלי", Icon: Wallet },
@@ -16,11 +17,8 @@ export const Sidebar = () => {
 
     return (
         <nav className={styles.sidebar} aria-label="תפריט ראשי">
-            <div className={styles.brand}>
-                <span className={styles.mark} aria-hidden="true">
-                    ₪
-                </span>
-                BIT
+            <div className={styles.brandSlot}>
+                <Brand />
             </div>
             <ul className={styles.links}>
                 {LINKS.map(({ href, label, Icon }) => (
