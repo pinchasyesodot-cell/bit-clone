@@ -1,0 +1,7 @@
+# build output and generated files
+.next/
+out/
+build/
+next-env.d.ts
+# managed by npm
+package-lock.json

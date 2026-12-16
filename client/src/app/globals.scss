@@ -1,4 +1,33 @@
-@use "../styles/variables" as *;
+// Colors by role, not by hue: components use these, never --slate-11 directly.
+// Every text color here is at least 4.5:1 on the background it sits on (WCAG AA).
+:root {
+    color-scheme: light;
+
+    --color-bg: var(--slate-2);
+    --color-surface: #ffffff;
+    --color-surface-hover: var(--slate-3);
+
+    --color-text: var(--slate-12);
+    --color-text-muted: var(--slate-11);
+
+    --color-border: var(--slate-6);
+    --color-border-input: var(--slate-9);
+
+    --color-primary: var(--blue-11);
+    --color-primary-hover: var(--blue-12);
+    --color-on-primary: #ffffff;
+    --color-primary-soft: var(--blue-3);
+    --color-primary-text: var(--blue-11);
+    --color-on-primary-soft: var(--blue-12);
+
+    --color-success-bg: var(--green-3);
+    --color-success-text: var(--green-12);
+    --color-danger: var(--red-11);
+    --color-danger-bg: var(--red-3);
+    --color-danger-text: var(--red-12);
+    --color-warning-bg: var(--amber-3);
+    --color-warning-text: var(--amber-12);
+}
 
 *,
 *::before,
@@ -13,12 +42,42 @@ body {
 }
 
 body {
-    background: $color-page;
-    color: $color-text;
+    background: var(--color-bg);
+    color: var(--color-text);
     font-family: var(--font-heebo), sans-serif;
+    line-height: 1.5;
 }
 
 a {
     color: inherit;
     text-decoration: none;
+}
+
+// Keyboard users must see where they are. 2px blue-11 is 4.8:1 on white, above the 3:1 WCAG asks for.
+:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+h1,
+h2,
+h3,
+p {
+    margin: 0;
+}
+
+h1,
+h2,
+h3 {
+    line-height: 1.25;
+}
+
+// Some people turn motion off in their system settings (it can cause dizziness).
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+        animation: none !important;
+    }
 }

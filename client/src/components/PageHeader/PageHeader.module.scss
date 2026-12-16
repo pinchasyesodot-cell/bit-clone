@@ -1,0 +1,25 @@
+@use "../../styles/variables" as *;
+
+.header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: $space-4;
+    margin-block-end: $space-8;
+}
+
+.title {
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.description {
+    margin-block-start: $space-1;
+    color: var(--color-text-muted);
+}
+
+.actions {
+    display: flex;
+    gap: $space-3;
+}

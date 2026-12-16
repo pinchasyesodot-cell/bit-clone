@@ -1,3 +1,5 @@
+@use "../../styles/variables" as *;
+
 .shell {
     display: flex;
     min-height: 100vh;
@@ -5,5 +7,18 @@
 
 .main {
     flex: 1;
-    padding: 24px 32px;
+    min-width: 0;
+}
+
+.content {
+    max-width: $content-max-width;
+    margin-inline: auto;
+    padding: $space-8 $space-6;
+}
+
+@media (max-width: $breakpoint-md) {
+    .content {
+        // room for the bottom navigation bar
+        padding: $space-6 $space-4 96px;
+    }
 }
