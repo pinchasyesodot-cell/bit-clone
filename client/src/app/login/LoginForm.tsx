@@ -1,0 +1,46 @@
+"use client";
+
+import { useActionState } from "react";
+import { useT } from "next-i18next/client";
+import { Button } from "@/components/Button/Button";
+import { TextField } from "@/components/TextField/TextField";
+import { login, type LoginState } from "./actions";
+import styles from "./LoginForm.module.scss";
+
+const initialState: LoginState = { error: null, userId: "" };
+
+export const LoginForm = () => {
+    const { t } = useT();
+    const [state, formAction, isPending] = useActionState(login, initialState);
+
+    return (
+        <form action={formAction} className={styles.form}>
+            <TextField
+                label={t("pages.login.userId")}
+                hint={t("pages.login.userIdHint")}
+                name="userId"
+                defaultValue={state.userId}
+                inputMode="numeric"
+                autoComplete="username"
+                pattern="[0-9]{9}"
+                maxLength={9}
+                required
+            />
+            <TextField
+                label={t("pages.login.password")}
+                name="password"
+                type="password"
+                autoComplete="current-password"
+                required
+            />
+            {state.error && (
+                <p role="alert" className={styles.error}>
+                    {t(`pages.login.errors.${state.error}`)}
+                </p>
+            )}
+            <Button type="submit" disabled={isPending}>
+                {isPending ? t("pages.login.submitting") : t("pages.login.submit")}
+            </Button>
+        </form>
+    );
+};

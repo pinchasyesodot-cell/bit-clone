@@ -22,7 +22,18 @@
       "placeholder": "The user list will appear here."
     },
     "login": {
-      "title": "Sign in"
+      "title": "Sign in",
+      "subtitle": "Use your ID number and password",
+      "userId": "ID number",
+      "userIdHint": "9 digits",
+      "password": "Password",
+      "submit": "Sign in",
+      "submitting": "Signing in...",
+      "errors": {
+        "invalid": "Wrong ID number or password",
+        "tooMany": "Too many attempts. Try again in a few minutes",
+        "unavailable": "The service is unavailable. Try again later"
+      }
     }
   },
   "language": {
