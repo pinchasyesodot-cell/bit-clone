@@ -1,12 +1,15 @@
 import { Card } from "@/components/Card/Card";
 import { PageHeader } from "@/components/PageHeader/PageHeader";
+import { getT } from "@/i18n/server";
 
-const AccountPage = () => {
+const AccountPage = async () => {
+    const { t } = await getT();
+
     return (
         <>
-            <PageHeader title="החשבון שלי" description="היתרה ופרטי החשבון שלך" />
+            <PageHeader title={t("pages.account.title")} description={t("pages.account.description")} />
             <Card>
-                <p>כאן תופיע היתרה.</p>
+                <p>{t("pages.account.placeholder")}</p>
             </Card>
         </>
     );
