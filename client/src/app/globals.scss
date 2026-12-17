@@ -3,15 +3,22 @@
 :root {
     color-scheme: light;
 
-    --color-bg: var(--slate-2);
+    --color-bg: var(--blue-2);
     --color-surface: #ffffff;
     --color-surface-hover: var(--slate-3);
 
     --color-text: var(--slate-12);
     --color-text-muted: var(--slate-11);
 
-    --color-border: var(--slate-6);
+    --color-border: var(--blue-5);
     --color-border-input: var(--slate-9);
+
+    // Navigation panels (sidebar, phone bars): light blue, dark blue text.
+    --color-nav-bg: var(--blue-3);
+    --color-nav-hover: var(--blue-4);
+    --color-nav-border: var(--blue-5);
+    --color-nav-text: var(--blue-12); // 14.6:1 on blue-3
+    --color-border-control: var(--blue-10); // 3.2:1 on blue-3, 3:1 is the minimum for buttons
 
     --color-primary: var(--blue-11);
     --color-primary-hover: var(--blue-12);
