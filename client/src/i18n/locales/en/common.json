@@ -24,5 +24,8 @@
     "login": {
       "title": "Sign in"
     }
+  },
+  "language": {
+    "switch": "עברית"
   }
 }

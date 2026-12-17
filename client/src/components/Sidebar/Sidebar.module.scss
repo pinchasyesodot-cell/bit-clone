@@ -10,8 +10,9 @@
     flex-direction: column;
     gap: $space-8;
     padding: $space-6 $space-4;
-    background: var(--color-surface);
-    border-inline-end: 1px solid var(--color-border);
+    background: var(--color-nav-bg);
+    border-inline-end: 1px solid var(--color-nav-border);
+    color: var(--color-nav-text);
 }
 
 .brandSlot {
@@ -32,23 +33,27 @@
         gap: $space-3;
         padding: $space-2 $space-3;
         border-radius: $radius-md;
-        color: var(--color-text-muted);
+        color: var(--color-nav-text);
         font-weight: 500;
         transition:
             background-color $transition,
             color $transition;
 
         &:hover {
-            background: var(--color-surface-hover);
-            color: var(--color-text);
+            background: var(--color-nav-hover);
         }
 
         &[aria-current="page"] {
-            background: var(--color-primary-soft);
-            color: var(--color-on-primary-soft);
+            background: var(--color-surface);
             font-weight: 600;
+            box-shadow: $shadow-card;
         }
     }
+}
+
+// Pushes the language switch to the bottom of the sidebar.
+.footer {
+    margin-block-start: auto;
 }
 
 // Phones: a bar at the bottom of the screen, like an app.
@@ -63,7 +68,7 @@
         width: auto;
         padding: $space-2;
         border-inline-end: 0;
-        border-block-start: 1px solid var(--color-border);
+        border-block-start: 1px solid var(--color-nav-border);
     }
 
     .brandSlot {
@@ -79,5 +84,8 @@
             gap: $space-1;
             font-size: 12px;
         }
+    }
+    .footer {
+        display: none;
     }
 }
