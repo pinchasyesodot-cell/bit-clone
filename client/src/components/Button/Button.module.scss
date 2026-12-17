@@ -1,0 +1,45 @@
+@use "../../styles/variables" as *;
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: $space-2;
+    padding: $space-3 $space-4;
+    border: 1px solid transparent;
+    border-radius: $radius-md;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background-color $transition,
+        border-color $transition,
+        box-shadow $transition;
+
+    // WCAG does not require contrast for disabled controls.
+    &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+}
+
+// White on blue-11 is 4.8:1.
+.primary {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+
+    &:hover:not(:disabled) {
+        background: var(--color-primary-hover);
+    }
+}
+
+.secondary {
+    background: var(--color-surface);
+    color: var(--color-nav-text);
+    border-color: var(--color-border-control);
+
+    &:hover:not(:disabled) {
+        border-color: var(--color-primary);
+        box-shadow: $shadow-card;
+    }
+}
