@@ -3,7 +3,8 @@
     "label": "Main menu",
     "account": "My account",
     "requests": "Requests",
-    "users": "Users"
+    "users": "Users",
+    "logout": "Sign out"
   },
   "pages": {
     "account": {

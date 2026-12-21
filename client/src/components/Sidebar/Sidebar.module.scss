@@ -51,9 +51,36 @@
     }
 }
 
-// Pushes the language switch to the bottom of the sidebar.
+// The account area at the bottom of the sidebar.
 .footer {
     margin-block-start: auto;
+    display: flex;
+    flex-direction: column;
+    gap: $space-3;
+    padding-block-start: $space-4;
+    border-block-start: 1px solid var(--color-nav-border);
+}
+
+.user {
+    display: flex;
+    flex-direction: column;
+    padding-inline: $space-2;
+}
+
+.userName {
+    font-weight: 600;
+}
+
+// slate-11 on blue-3 is 5.3:1.
+.userId {
+    font-size: 13px;
+    color: var(--color-text-muted);
+}
+
+.footerActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
 }
 
 // Phones: a bar at the bottom of the screen, like an app.
@@ -85,6 +112,8 @@
             font-size: 12px;
         }
     }
+
+    // On phones the top bar has the language and sign-out buttons.
     .footer {
         display: none;
     }

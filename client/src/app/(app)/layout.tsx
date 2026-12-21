@@ -1,16 +1,23 @@
-import { Sidebar } from "@/components/Sidebar/Sidebar";
-import styles from "./layout.module.scss";
+import { getSessionUser } from "@/auth/session";
 import { Brand } from "@/components/Brand/Brand";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher/LanguageSwitcher";
+import { LogoutButton } from "@/components/LogoutButton/LogoutButton";
+import { Sidebar } from "@/components/Sidebar/Sidebar";
+import styles from "./layout.module.scss";
 
-const AppLayout = ({ children }: Readonly<{ children: React.ReactNode }>) => {
+const AppLayout = async ({ children }: Readonly<{ children: React.ReactNode }>) => {
+    const user = await getSessionUser();
+
     return (
         <div className={styles.shell}>
-            <Sidebar />
+            <Sidebar user={user} />
             <div className={styles.column}>
                 <header className={styles.topbar}>
                     <Brand />
-                    <LanguageSwitcher />
+                    <div className={styles.topbarActions}>
+                        <LanguageSwitcher />
+                        <LogoutButton />
+                    </div>
                 </header>
                 <main className={styles.content}>{children}</main>
             </div>

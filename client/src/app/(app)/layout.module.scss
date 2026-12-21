@@ -15,6 +15,11 @@
     display: none;
 }
 
+.topbarActions {
+    display: flex;
+    gap: $space-2;
+}
+
 .content {
     max-width: $content-max-width;
     margin-inline: auto;
@@ -28,10 +33,10 @@
         z-index: 10;
         display: flex;
         align-items: center;
+        justify-content: space-between;
         padding: $space-3 $space-4;
         background: var(--color-nav-bg);
         border-block-end: 1px solid var(--color-nav-border);
-        justify-content: space-between;
     }
 
     .content {

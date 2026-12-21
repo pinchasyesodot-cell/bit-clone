@@ -4,8 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useT } from "next-i18next/client";
 import { ArrowLeftRight, Users, Wallet } from "lucide-react";
+import type { SessionUser } from "@/auth/session";
 import { Brand } from "@/components/Brand/Brand";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher/LanguageSwitcher";
+import { LogoutButton } from "@/components/LogoutButton/LogoutButton";
 import styles from "./Sidebar.module.scss";
 
 const LINKS = [
@@ -14,7 +16,7 @@ const LINKS = [
     { href: "/users", labelKey: "nav.users", Icon: Users },
 ] as const;
 
-export const Sidebar = () => {
+export const Sidebar = ({ user }: { user: SessionUser }) => {
     const pathname = usePathname();
     const { t } = useT();
 
@@ -34,7 +36,14 @@ export const Sidebar = () => {
                 ))}
             </ul>
             <div className={styles.footer}>
-                <LanguageSwitcher />
+                <p className={styles.user}>
+                    <span className={styles.userName}>{user.userName}</span>
+                    <span className={styles.userId}>{user.userId}</span>
+                </p>
+                <div className={styles.footerActions}>
+                    <LanguageSwitcher />
+                    <LogoutButton />
+                </div>
             </div>
         </nav>
     );

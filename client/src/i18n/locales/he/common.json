@@ -3,7 +3,8 @@
     "label": "תפריט ראשי",
     "account": "החשבון שלי",
     "requests": "בקשות",
-    "users": "משתמשים"
+    "users": "משתמשים",
+    "logout": "התנתק"
   },
   "pages": {
     "account": {
