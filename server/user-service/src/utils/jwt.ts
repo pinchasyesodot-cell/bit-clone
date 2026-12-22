@@ -6,16 +6,16 @@ const ALGORITHM = "HS256";
 export const USER_ID_PATTERN = /^\d{9}$/;
 
 export class JWT {
-    static generateToken(
+    static generateToken = (
         payload: object,
         secret: jwt.Secret,
         expiresIn: NonNullable<jwt.SignOptions["expiresIn"]>
-    ): string {
+    ): string => {
         return jwt.sign(payload, secret, { algorithm: ALGORITHM, expiresIn });
-    }
+    };
 
     // Throws jwt.TokenExpiredError or jwt.JsonWebTokenError; errorHandler turns both into a 401.
-    static verifyToken(token: string, secret: jwt.Secret): jwt.JwtPayload | string {
+    static verifyToken = (token: string, secret: jwt.Secret): jwt.JwtPayload | string => {
         try {
             return jwt.verify(token, secret, { algorithms: [ALGORITHM] });
         } catch (error) {
@@ -23,11 +23,11 @@ export class JWT {
             // jsonwebtoken lets a plain SyntaxError through when the payload is not JSON.
             throw new jwt.JsonWebTokenError("invalid token");
         }
-    }
+    };
 
-    static getUserId(token: string, secret: jwt.Secret): string | null {
+    static getUserId = (token: string, secret: jwt.Secret): string | null => {
         const payload = JWT.verifyToken(token, secret);
         const userId: unknown = typeof payload === "string" ? undefined : payload.userId;
         return typeof userId === "string" && USER_ID_PATTERN.test(userId) ? userId : null;
-    }
+    };
 }
