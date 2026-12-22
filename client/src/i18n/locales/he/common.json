@@ -10,7 +10,21 @@
     "account": {
       "title": "החשבון שלי",
       "description": "היתרה ופרטי החשבון שלך",
-      "placeholder": "כאן תופיע היתרה."
+      "balance": "יתרה",
+      "details": "פרטי החשבון",
+      "accountNumber": "מספר חשבון",
+      "name": "שם",
+      "userId": "מספר תעודת זהות",
+      "pending": "בקשות ממתינות",
+      "incoming_zero": "אין בקשות שמחכות לאישור שלך",
+      "incoming_one": "בקשה אחת מחכה לאישור שלך",
+      "incoming_two": "שתי בקשות מחכות לאישור שלך",
+      "incoming_other": "{{count}} בקשות מחכות לאישור שלך",
+      "outgoing_zero": "אין בקשות ששלחת שעדיין ממתינות",
+      "outgoing_one": "בקשה אחת ששלחת עדיין ממתינה",
+      "outgoing_two": "שתי בקשות ששלחת עדיין ממתינות",
+      "outgoing_other": "{{count}} בקשות ששלחת עדיין ממתינות",
+      "toRequests": "לכל הבקשות"
     },
     "requests": {
       "title": "בקשות",

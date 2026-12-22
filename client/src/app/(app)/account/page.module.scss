@@ -1,0 +1,51 @@
+@use "../../../styles/variables" as *;
+
+.grid {
+    display: grid;
+    gap: $space-6;
+    // As many 280px+ columns as fit: three on a wide screen, one on a phone.
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
+.cardTitle {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-text-muted);
+    margin-block-end: $space-3;
+}
+
+.balance {
+    font-size: 40px;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.details {
+    display: grid;
+    gap: $space-3;
+    margin: 0;
+
+    dt {
+        font-size: 13px;
+        color: var(--color-text-muted);
+    }
+
+    dd {
+        margin: 0;
+        font-weight: 600;
+    }
+}
+
+.pending {
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+}
+
+// blue-11 on white is 4.8:1. Underlined, so it reads as a link without relying on color.
+.link {
+    margin-block-start: $space-2;
+    color: var(--color-primary-text);
+    font-weight: 600;
+    text-decoration: underline;
+}

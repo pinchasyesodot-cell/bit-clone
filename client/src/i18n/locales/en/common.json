@@ -10,7 +10,19 @@
     "account": {
       "title": "My account",
       "description": "Your balance and account details",
-      "placeholder": "Your balance will appear here."
+      "balance": "Balance",
+      "details": "Account details",
+      "accountNumber": "Account number",
+      "name": "Name",
+      "userId": "ID number",
+      "pending": "Pending requests",
+      "incoming_zero": "No requests are waiting for you",
+      "incoming_one": "1 request is waiting for your approval",
+      "incoming_other": "{{count}} requests are waiting for your approval",
+      "outgoing_zero": "None of the requests you sent are pending",
+      "outgoing_one": "1 request you sent is still pending",
+      "outgoing_other": "{{count}} requests you sent are still pending",
+      "toRequests": "All requests"
     },
     "requests": {
       "title": "Requests",
