@@ -16,7 +16,13 @@ export class JWT {
 
     // Throws jwt.TokenExpiredError or jwt.JsonWebTokenError; errorHandler turns both into a 401.
     static verifyToken(token: string, secret: jwt.Secret): jwt.JwtPayload | string {
-        return jwt.verify(token, secret, { algorithms: [ALGORITHM] });
+        try {
+            return jwt.verify(token, secret, { algorithms: [ALGORITHM] });
+        } catch (error) {
+            if (error instanceof jwt.JsonWebTokenError) throw error;
+            // jsonwebtoken lets a plain SyntaxError through when the payload is not JSON.
+            throw new jwt.JsonWebTokenError("invalid token");
+        }
     }
 
     static getUserId(token: string, secret: jwt.Secret): string | null {
