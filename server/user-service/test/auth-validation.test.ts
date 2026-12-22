@@ -8,6 +8,12 @@ const validUser = { userId: "123456789", userName: "dana", password: "Test1234!"
 const sign = (payload: object, secret: string = config.JWT_SECRET, options: jwt.SignOptions = {}): string =>
     jwt.sign(payload, secret, options);
 
+// Keeps the header and signature, swaps the payload for text that is not JSON.
+const withPayloadNotJson = (token: string): string => {
+    const [header, , signature] = token.split(".");
+    return `${header}.${Buffer.from("{not json").toString("base64url")}.${signature}`;
+};
+
 const getProfile = (authorization?: string) => {
     const req = request(server).get("/api/users/profile");
     return authorization === undefined ? req : req.set("Authorization", authorization);
@@ -48,6 +54,11 @@ describe("GET /api/users/profile rejects bad credentials before touching the dat
         [
             "a token signed with another algorithm",
             `Bearer ${sign({ userId: validUser.userId }, config.JWT_SECRET, { algorithm: "HS512" })}`,
+            "Unauthorized: Invalid token",
+        ],
+        [
+            "a token whose payload is not JSON",
+            `Bearer ${withPayloadNotJson(sign({ userId: validUser.userId }))}`,
             "Unauthorized: Invalid token",
         ],
         [

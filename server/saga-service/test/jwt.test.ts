@@ -4,6 +4,7 @@ import jwt from "jsonwebtoken";
 import { validateToken } from "../src/middlewares/validateToken.js";
 import { errorHandler } from "../src/middlewares/errorHandler.js";
 import { config } from "../src/config/env.js";
+import { JWT } from "../src/utils/jwt.js";
 
 const app = express();
 app.get("/protected", validateToken, (req: Request, res: Response) => {
@@ -80,5 +81,12 @@ describe("validateToken middleware", () => {
     ])("rejects a validly signed token whose userId %s", async (_label, payload) => {
         const res = await callProtected(`Bearer ${sign(payload)}`);
         expect(res.status).toBe(401);
+    });
+
+    it("treats a payload that is not JSON as an invalid token, not a crash", () => {
+        const [header, , signature] = jwt.sign({ userId: "011111118" }, "secret").split(".");
+        const notJson = Buffer.from("{not json").toString("base64url");
+
+        expect(() => JWT.verifyToken(`${header}.${notJson}.${signature}`, "secret")).toThrow(jwt.JsonWebTokenError);
     });
 });
