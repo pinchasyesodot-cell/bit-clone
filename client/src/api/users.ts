@@ -11,3 +11,7 @@ export const searchUsers = (search: string) => {
     if (search) query.set("search", search);
     return apiFetch<User[]>(`/api/users?${query}`);
 };
+
+// Names for a list of IDs, in one call. No IDs, no call.
+export const getUsersByIds = async (ids: string[]) =>
+    ids.length === 0 ? [] : apiFetch<User[]>(`/api/users?${new URLSearchParams({ ids: ids.join(",") })}`);

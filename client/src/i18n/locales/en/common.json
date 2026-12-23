@@ -55,7 +55,41 @@
     "requests": {
       "title": "Requests",
       "description": "Requests you received and requests you sent",
-      "placeholder": "Your requests will appear here."
+      "tabsLabel": "Request type",
+      "tabs": {
+        "incoming": "Received",
+        "outgoing": "Sent"
+      },
+      "titles": {
+        "incoming": {
+          "REQUEST": "Payment request from {{name}}",
+          "SEND": "Transfer from {{name}}"
+        },
+        "outgoing": {
+          "REQUEST": "You asked {{name}}",
+          "SEND": "You offered to pay {{name}}"
+        }
+      },
+      "status": {
+        "PENDING": "Pending",
+        "PROCESSING": "Processing",
+        "COMPLETED": "Completed",
+        "FAILED": "Failed",
+        "COMPENSATING": "Refunding",
+        "DECLINED": "Declined"
+      },
+      "approve": "Approve",
+      "decline": "Decline",
+      "empty": "No requests here",
+      "unknownUser": "Unknown user",
+      "pagingLabel": "Pages",
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {{page}} of {{lastPage}}",
+      "errors": {
+        "rejected": "This can't be done. The request may already be handled",
+        "unavailable": "The service is unavailable. Try again later"
+      }
     },
     "users": {
       "title": "Users",

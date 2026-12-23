@@ -58,7 +58,41 @@
     "requests": {
       "title": "בקשות",
       "description": "בקשות שקיבלת ובקשות ששלחת",
-      "placeholder": "כאן תופיע רשימת הבקשות."
+      "tabsLabel": "סוג הבקשות",
+      "tabs": {
+        "incoming": "קיבלתי",
+        "outgoing": "שלחתי"
+      },
+      "titles": {
+        "incoming": {
+          "REQUEST": "בקשת תשלום מאת {{name}}",
+          "SEND": "העברה מאת {{name}}"
+        },
+        "outgoing": {
+          "REQUEST": "ביקשת מ־{{name}}",
+          "SEND": "הצעת להעביר ל־{{name}}"
+        }
+      },
+      "status": {
+        "PENDING": "ממתינה",
+        "PROCESSING": "בביצוע",
+        "COMPLETED": "הושלמה",
+        "FAILED": "נכשלה",
+        "COMPENSATING": "מחזירים את הכסף",
+        "DECLINED": "נדחתה"
+      },
+      "approve": "אישור",
+      "decline": "דחייה",
+      "empty": "אין כאן בקשות",
+      "unknownUser": "משתמש לא ידוע",
+      "pagingLabel": "דפים",
+      "previous": "הקודם",
+      "next": "הבא",
+      "pageOf": "עמוד {{page}} מתוך {{lastPage}}",
+      "errors": {
+        "rejected": "לא ניתן לבצע את הפעולה. ייתכן שהבקשה כבר טופלה",
+        "unavailable": "השירות לא זמין כרגע. נסה שוב מאוחר יותר"
+      }
     },
     "users": {
       "title": "משתמשים",

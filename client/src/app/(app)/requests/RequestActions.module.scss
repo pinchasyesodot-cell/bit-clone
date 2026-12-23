@@ -1,0 +1,14 @@
+@use "../../../styles/variables" as *;
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-2;
+}
+
+.error {
+    flex-basis: 100%;
+    font-size: 13px;
+    color: var(--color-danger);
+}

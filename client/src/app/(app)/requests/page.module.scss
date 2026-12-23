@@ -1,0 +1,157 @@
+@use "../../../styles/variables" as *;
+
+.tabs {
+    display: flex;
+    gap: $space-1;
+    margin-block-end: $space-6;
+    padding: $space-1;
+    width: fit-content;
+    background: var(--color-nav-bg);
+    border-radius: $radius-md;
+}
+
+.tab {
+    padding: $space-2 $space-4;
+    border-radius: $radius-sm;
+    color: var(--color-nav-text);
+    font-weight: 500;
+
+    &:hover {
+        background: var(--color-nav-hover);
+    }
+
+    &[aria-current="page"] {
+        background: var(--color-surface);
+        font-weight: 600;
+        box-shadow: $shadow-card;
+    }
+}
+
+.empty {
+    color: var(--color-text-muted);
+}
+
+.list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-4;
+    padding: $space-4;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: $radius-lg;
+}
+
+.avatar {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--color-nav-bg);
+    color: var(--color-nav-text);
+    font-weight: 700;
+}
+
+.main {
+    flex: 1;
+    min-width: 200px;
+}
+
+.title {
+    font-weight: 600;
+}
+
+.description {
+    color: var(--color-text);
+}
+
+.date {
+    font-size: 13px;
+    color: var(--color-text-muted);
+}
+
+.side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: $space-1;
+}
+
+.amount {
+    font-size: 18px;
+    font-weight: 700;
+    // Numbers keep reading left to right, even in Hebrew.
+    direction: ltr;
+}
+
+// green-12 on white: money coming in.
+.in {
+    color: var(--color-success-text);
+}
+
+.out {
+    color: var(--color-text);
+}
+
+// The approve and decline buttons take a full line under the request.
+.actions {
+    flex-basis: 100%;
+    padding-inline-start: calc(40px + #{$space-4});
+}
+
+.badge {
+    padding: 2px $space-2;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.pending {
+    background: var(--color-warning-bg);
+    color: var(--color-warning-text);
+}
+
+.processing {
+    background: var(--color-primary-soft);
+    color: var(--color-on-primary-soft);
+}
+
+.completed {
+    background: var(--color-success-bg);
+    color: var(--color-success-text);
+}
+
+.failed {
+    background: var(--color-danger-bg);
+    color: var(--color-danger-text);
+}
+
+// slate-11 on slate-3 is 5.2:1.
+.declined {
+    background: var(--color-surface-hover);
+    color: var(--color-text-muted);
+}
+
+.pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-block-start: $space-6;
+
+    a {
+        color: var(--color-primary-text);
+        font-weight: 600;
+        text-decoration: underline;
+    }
+}
