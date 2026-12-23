@@ -6,6 +6,14 @@
     "users": "Users",
     "logout": "Sign out"
   },
+  "common": {
+    "loading": "Loading..."
+  },
+  "error": {
+    "title": "Something went wrong",
+    "text": "We couldn't load the data. One of the services may be unavailable right now.",
+    "retry": "Try again"
+  },
   "pages": {
     "account": {
       "title": "My account",

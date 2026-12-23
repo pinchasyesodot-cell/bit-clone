@@ -1,0 +1,24 @@
+@use "../../styles/variables" as *;
+
+.wrapper {
+    max-width: 480px;
+    margin-inline: auto;
+    padding-block: $space-8;
+}
+
+.content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: $space-3;
+}
+
+.title {
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.text {
+    color: var(--color-text-muted);
+    margin-block-end: $space-2;
+}
