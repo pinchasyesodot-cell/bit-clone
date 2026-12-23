@@ -43,7 +43,16 @@
     "users": {
       "title": "משתמשים",
       "description": "חיפוש משתמשים ופתיחת בקשה",
-      "placeholder": "כאן תופיע רשימת המשתמשים."
+      "searchLabel": "חיפוש משתמש",
+      "searchPlaceholder": "חיפוש לפי שם",
+      "searching": "מחפש...",
+      "empty": "לא נמצאו משתמשים",
+      "incoming_one": "בקשה אחת מחכה לאישורך",
+      "incoming_two": "שתי בקשות מחכות לאישורך",
+      "incoming_other": "{{count}} בקשות מחכות לאישורך",
+      "outgoing_one": "שלחת בקשה אחת",
+      "outgoing_two": "שלחת שתי בקשות",
+      "outgoing_other": "שלחת {{count}} בקשות"
     },
     "login": {
       "title": "התחברות",

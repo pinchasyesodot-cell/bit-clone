@@ -40,7 +40,16 @@
     "users": {
       "title": "Users",
       "description": "Find users and send a request",
-      "placeholder": "The user list will appear here."
+      "searchLabel": "Search users",
+      "searchPlaceholder": "Search by name",
+      "searching": "Searching...",
+      "empty": "No users found",
+      "incoming": "{{count}} waiting for you",
+      "outgoing": "{{count}} you sent",
+      "incoming_one": "1 request waiting for your approval",
+      "incoming_other": "{{count}} requests waiting for your approval",
+      "outgoing_one": "You sent 1 request",
+      "outgoing_other": "You sent {{count}} requests"
     },
     "login": {
       "title": "Sign in",

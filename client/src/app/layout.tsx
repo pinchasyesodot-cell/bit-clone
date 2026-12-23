@@ -8,6 +8,7 @@ import "@radix-ui/colors/amber.css";
 import "./globals.scss";
 import { getResources, getT } from "@/i18n/server";
 import { I18nProvider } from "next-i18next/client";
+import { NuqsAdapter } from "nuqs/adapters/next/app";
 
 const heebo = Heebo({ subsets: ["hebrew", "latin"], variable: "--font-heebo" });
 
@@ -22,7 +23,7 @@ const RootLayout = async ({ children }: LayoutProps<"/">) => {
         <html lang={lng} dir={i18n.dir(lng)} className={heebo.variable}>
             <body>
                 <I18nProvider language={lng} resources={getResources(i18n)}>
-                    {children}
+                    <NuqsAdapter>{children}</NuqsAdapter>
                 </I18nProvider>
             </body>
         </html>
