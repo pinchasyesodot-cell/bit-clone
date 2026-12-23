@@ -1,5 +1,5 @@
-import { getRequestSummary } from "@/api/account";
 import { searchUsers } from "@/api/users";
+import { getRequestSummary } from "@/api/requests";
 import { Card } from "@/components/Card/Card";
 import { PageHeader } from "@/components/PageHeader/PageHeader";
 import { getT } from "@/i18n/server";

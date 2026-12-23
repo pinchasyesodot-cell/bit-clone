@@ -11,7 +11,5 @@ export type Account = {
 };
 
 // One entry per other user with requests pending between us.
-export type RequestSummary = { userId: string; incomingPending: number; outgoingPending: number };
 
 export const getMyAccount = () => apiFetch<Account>("/api/accounts/me");
-export const getRequestSummary = () => apiFetch<RequestSummary[]>("/api/requests/summary");

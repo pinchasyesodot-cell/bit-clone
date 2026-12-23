@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { getMyAccount, getRequestSummary } from "@/api/account";
+import { getMyAccount } from "@/api/account";
+import { getRequestSummary } from "@/api/requests";
 import { getSessionUser } from "@/auth/session";
 import { Card } from "@/components/Card/Card";
 import { PageHeader } from "@/components/PageHeader/PageHeader";
 import { getT } from "@/i18n/server";
 import { formatShekels } from "@/utils/money";
 import styles from "./page.module.scss";
-
 const AccountPage = async () => {
     // The four calls don't depend on each other, so they run at the same time.
     const [{ t, lng }, user, account, summary] = await Promise.all([
