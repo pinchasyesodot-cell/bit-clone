@@ -14,6 +14,26 @@
     "text": "We couldn't load the data. One of the services may be unavailable right now.",
     "retry": "Try again"
   },
+  "requestDialog": {
+    "open": "Request",
+    "openFor": "Request with {{name}}",
+    "title": "Request with {{name}}",
+    "type": "What would you like to do?",
+    "request": "Ask for money",
+    "send": "Send money",
+    "amount": "Amount (₪)",
+    "amountHint": "For example 25 or 25.50",
+    "amountInvalid": "The amount is not valid. For example 25 or 25.50",
+    "description": "Note (optional)",
+    "submit": "Send",
+    "submitting": "Sending...",
+    "cancel": "Cancel",
+    "errors": {
+      "invalid": "The amount is not valid. Up to two digits after the point",
+      "rejected": "The request was rejected. Check the details and try again",
+      "unavailable": "The service is unavailable. Try again later"
+    }
+  },
   "pages": {
     "account": {
       "title": "My account",

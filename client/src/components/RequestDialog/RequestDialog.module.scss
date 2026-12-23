@@ -1,0 +1,84 @@
+@use "../../styles/variables" as *;
+
+.dialog {
+    width: min(440px, calc(100% - #{$space-8}));
+    padding: $space-6;
+    border: 1px solid var(--color-border);
+    border-radius: $radius-lg;
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: 0 20px 50px rgb(0 0 0 / 20%);
+
+    // The dimmed page behind a modal dialog.
+    &::backdrop {
+        background: rgb(15 23 42 / 45%);
+    }
+}
+
+.title {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.subtitle {
+    margin-block-end: $space-6;
+    font-size: 13px;
+    color: var(--color-text-muted);
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: $space-4;
+}
+
+.fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.legend {
+    margin-block-end: $space-2;
+    padding: 0;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.types {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: $space-2;
+}
+
+.option {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    padding: $space-3;
+    border: 1px solid var(--color-border-input);
+    border-radius: $radius-md;
+    cursor: pointer;
+
+    // The chosen option: the label holds a checked radio.
+    &:has(input:checked) {
+        border-color: var(--color-primary);
+        background: var(--color-primary-soft);
+        color: var(--color-on-primary-soft);
+        font-weight: 600;
+    }
+}
+
+.error {
+    padding: $space-3;
+    border-radius: $radius-md;
+    background: var(--color-danger-bg);
+    color: var(--color-danger-text);
+    font-size: 14px;
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: $space-2;
+}

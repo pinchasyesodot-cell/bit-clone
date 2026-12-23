@@ -7,6 +7,7 @@ import { initials } from "@/utils/initials";
 import { SearchBox } from "./SearchBox";
 import { loadUsersSearchParams } from "./searchParams";
 import styles from "./page.module.scss";
+import { RequestButton } from "@/components/RequestDialog/RequestButton";
 
 const UsersPage = async ({ searchParams }: PageProps<"/users">) => {
     const { q } = await loadUsersSearchParams(searchParams);
@@ -51,6 +52,7 @@ const UsersPage = async ({ searchParams }: PageProps<"/users">) => {
                                             </span>
                                         ) : null}
                                     </div>
+                                    <RequestButton user={user} />
                                 </li>
                             );
                         })}
