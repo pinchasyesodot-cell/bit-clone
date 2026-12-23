@@ -1,13 +1,13 @@
-import { searchUsers } from "@/api/users";
 import { getRequestSummary } from "@/api/requests";
+import { searchUsers } from "@/api/users";
 import { Card } from "@/components/Card/Card";
 import { PageHeader } from "@/components/PageHeader/PageHeader";
+import { RequestButton } from "@/components/RequestDialog/RequestButton";
 import { getT } from "@/i18n/server";
 import { initials } from "@/utils/initials";
 import { SearchBox } from "./SearchBox";
 import { loadUsersSearchParams } from "./searchParams";
 import styles from "./page.module.scss";
-import { RequestButton } from "@/components/RequestDialog/RequestButton";
 
 const UsersPage = async ({ searchParams }: PageProps<"/users">) => {
     const { q } = await loadUsersSearchParams(searchParams);
@@ -39,18 +39,18 @@ const UsersPage = async ({ searchParams }: PageProps<"/users">) => {
                                     <div className={styles.who}>
                                         <span className={styles.name}>{user.userName}</span>
                                         <span className={styles.id}>{user.userId}</span>
-                                    </div>
-                                    <div className={styles.badges}>
-                                        {pending?.incomingPending ? (
-                                            <span className={`${styles.badge} ${styles.incoming}`}>
-                                                {t("pages.users.incoming", { count: pending.incomingPending })}
-                                            </span>
-                                        ) : null}
-                                        {pending?.outgoingPending ? (
-                                            <span className={`${styles.badge} ${styles.outgoing}`}>
-                                                {t("pages.users.outgoing", { count: pending.outgoingPending })}
-                                            </span>
-                                        ) : null}
+                                        <div className={styles.badges}>
+                                            {pending?.incomingPending ? (
+                                                <span className={`${styles.badge} ${styles.incoming}`}>
+                                                    {t("pages.users.incoming", { count: pending.incomingPending })}
+                                                </span>
+                                            ) : null}
+                                            {pending?.outgoingPending ? (
+                                                <span className={`${styles.badge} ${styles.outgoing}`}>
+                                                    {t("pages.users.outgoing", { count: pending.outgoingPending })}
+                                                </span>
+                                            ) : null}
+                                        </div>
                                     </div>
                                     <RequestButton user={user} />
                                 </li>

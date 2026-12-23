@@ -59,13 +59,21 @@
     display: flex;
     flex-wrap: wrap;
     gap: $space-2;
+    margin-block-start: $space-1;
+
+    // No badges: no empty gap under the ID.
+    &:empty {
+        display: none;
+    }
 }
 
 .badge {
     padding: 2px $space-2;
-    border-radius: 999px;
+    // A small radius, not a pill: if the text breaks into two lines, it still looks right.
+    border-radius: $radius-sm;
     font-size: 13px;
     font-weight: 500;
+    line-height: 1.4;
 }
 
 // Waiting for me: amber, it needs an action.
