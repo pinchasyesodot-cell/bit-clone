@@ -18,6 +18,7 @@ export const LoginForm = () => {
             <TextField
                 label={t("pages.login.userId")}
                 hint={t("pages.login.userIdHint")}
+                invalidMessage={t("pages.login.userIdInvalid")}
                 name="userId"
                 defaultValue={state.userId}
                 inputMode="numeric"

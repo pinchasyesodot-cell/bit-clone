@@ -23,9 +23,20 @@
     &:focus-visible {
         border-color: var(--color-primary);
     }
+
+    // Same moment as the message below the field.
+    &[aria-invalid="true"] {
+        border-color: var(--color-danger);
+    }
 }
 
 .hint {
     font-size: 13px;
     color: var(--color-text-muted);
+}
+
+// red-11 on white is 5.2:1.
+.error {
+    font-size: 13px;
+    color: var(--color-danger);
 }
