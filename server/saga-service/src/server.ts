@@ -28,7 +28,6 @@ class Server {
                 origin: config.URL_CLIENT,
                 // the browser sends the login cookie only when the server allows credentials
                 credentials: true,
-                exposedHeaders: ["Authorization"],
             })
         );
         this.app.use(express.json({ limit: "10kb" }));
