@@ -83,6 +83,11 @@
     gap: $space-2;
 }
 
+.balance {
+    margin-block-start: $space-1;
+    font-weight: 600;
+}
+
 // Phones: a bar at the bottom of the screen, like an app.
 @media (max-width: $breakpoint-md) {
     .sidebar {

@@ -4,7 +4,8 @@
     "account": "My account",
     "requests": "Requests",
     "users": "Users",
-    "logout": "Sign out"
+    "logout": "Sign out",
+    "balance": "Balance"
   },
   "common": {
     "loading": "Loading..."

@@ -10,9 +10,9 @@ export const LogoutButton = () => {
 
     return (
         <form action={logout}>
-            <Button type="submit" variant="secondary" size="sm">
+            <Button type="submit" variant="secondary" size="sm" title={t("nav.logout")}>
                 <LogOut size={18} aria-hidden="true" />
-                {t("nav.logout")}
+                <span className="hide-on-phone">{t("nav.logout")}</span>
             </Button>
         </form>
     );

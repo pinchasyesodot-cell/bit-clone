@@ -9,6 +9,7 @@ import { Brand } from "@/components/Brand/Brand";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher/LanguageSwitcher";
 import { LogoutButton } from "@/components/LogoutButton/LogoutButton";
 import styles from "./Sidebar.module.scss";
+import { Balance } from "../Balance/Balance";
 
 const LINKS = [
     { href: "/account", labelKey: "nav.account", Icon: Wallet },
@@ -39,6 +40,7 @@ export const Sidebar = ({ user }: { user: SessionUser }) => {
                 <p className={styles.user}>
                     <span className={styles.userName}>{user.userName}</span>
                     <span className={styles.userId}>{user.userId}</span>
+                    <Balance showLabel />
                 </p>
                 <div className={styles.footerActions}>
                     <LanguageSwitcher />

@@ -4,7 +4,8 @@
     "account": "החשבון שלי",
     "requests": "בקשות",
     "users": "משתמשים",
-    "logout": "התנתק"
+    "logout": "התנתק",
+    "balance": "יתרה"
   },
   "common": {
     "loading": "טוען..."

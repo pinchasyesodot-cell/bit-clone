@@ -10,9 +10,15 @@ export const LanguageSwitcher = () => {
     const otherLanguage = i18n.language === "he" ? "en" : "he";
 
     return (
-        <Button variant="secondary" size="sm" lang={otherLanguage} onClick={() => void changeLanguage(otherLanguage)}>
+        <Button
+            variant="secondary"
+            size="sm"
+            lang={otherLanguage}
+            title={t("language.switch")}
+            onClick={() => void changeLanguage(otherLanguage)}
+        >
             <Languages size={18} aria-hidden="true" />
-            {t("language.switch")}
+            <span className="hide-on-phone">{t("language.switch")}</span>
         </Button>
     );
 };

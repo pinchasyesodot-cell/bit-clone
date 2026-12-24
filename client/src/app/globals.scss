@@ -1,3 +1,4 @@
+@use "../styles/variables" as *;
 // Colors by role, not by hue: components use these, never --slate-11 directly.
 // Every text color here is at least 4.5:1 on the background it sits on (WCAG AA).
 :root {
@@ -100,4 +101,19 @@ h3 {
     clip-path: inset(50%);
     white-space: nowrap;
     border: 0;
+}
+
+// Button text that phones hide on screen (screen readers still read it), for icon buttons in a tight bar.
+@media (max-width: $breakpoint-md) {
+    .hide-on-phone {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
+    }
 }
