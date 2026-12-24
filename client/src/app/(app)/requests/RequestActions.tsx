@@ -3,14 +3,23 @@
 import { useActionState } from "react";
 import { useT } from "next-i18next/client";
 import { Button } from "@/components/Button/Button";
+import { useAppDispatch } from "@/store/hooks";
+import { sagaStarted } from "@/store/sagaSlice";
 import { decideRequest, type DecisionState } from "./actions";
 import styles from "./RequestActions.module.scss";
 
-const initialState: DecisionState = { error: null };
+const initialState: DecisionState = { error: null, sagaId: null };
 
 export const RequestActions = ({ requestId }: { requestId: string }) => {
     const { t } = useT();
-    const [state, formAction, isPending] = useActionState(decideRequest, initialState);
+    const dispatch = useAppDispatch();
+
+    // The server action, plus one step in the browser: once it returns a sagaId, follow that transfer.
+    const [state, formAction, isPending] = useActionState(async (prevState: DecisionState, formData: FormData) => {
+        const result = await decideRequest(prevState, formData);
+        if (result.sagaId) dispatch(sagaStarted(result.sagaId));
+        return result;
+    }, initialState);
 
     return (
         <form action={formAction} className={styles.actions}>

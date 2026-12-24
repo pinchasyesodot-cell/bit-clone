@@ -15,6 +15,17 @@
     "text": "We couldn't load the data. One of the services may be unavailable right now.",
     "retry": "Try again"
   },
+  "saga": {
+    "step": "Step {{step}} of {{total}}",
+    "close": "Close",
+    "status": {
+      "PENDING": "Taking the money from the payer...",
+      "PROCESSING": "Transferring the money...",
+      "COMPLETED": "The money was transferred",
+      "COMPENSATING": "The transfer failed, returning the money...",
+      "FAILED": "The transfer failed"
+    }
+  },
   "requestDialog": {
     "open": "Request",
     "openFor": "Request with {{name}}",

@@ -1,0 +1,89 @@
+@use "../../styles/variables" as *;
+
+// Fixed above the page, so it stays while the user moves between pages.
+.region {
+    position: fixed;
+    inset-block-end: $space-6;
+    inset-inline-end: $space-6;
+    z-index: 20;
+}
+
+.banner {
+    display: flex;
+    align-items: flex-start;
+    gap: $space-3;
+    width: min(360px, calc(100vw - #{$space-8}));
+    padding: $space-4;
+    border: 1px solid var(--color-border);
+    border-inline-start-width: 4px;
+    border-radius: $radius-md;
+    background: var(--color-surface);
+    box-shadow: 0 10px 30px rgb(0 0 0 / 15%);
+}
+
+.text {
+    flex: 1;
+}
+
+.step {
+    font-size: 13px;
+    color: var(--color-text-muted);
+}
+
+// The thick start border says the state, the icon and the text say it too.
+.working {
+    border-inline-start-color: var(--color-primary);
+    color: var(--color-primary-text);
+}
+
+.warning {
+    border-inline-start-color: var(--amber-9);
+    color: var(--color-warning-text);
+}
+
+.done {
+    border-inline-start-color: var(--green-9);
+    color: var(--color-success-text);
+}
+
+.failed {
+    border-inline-start-color: var(--color-danger);
+    color: var(--color-danger-text);
+}
+
+.spin {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.close {
+    display: grid;
+    place-items: center;
+    padding: $space-1;
+    border: 0;
+    border-radius: $radius-sm;
+    background: none;
+    color: var(--color-text-muted);
+    cursor: pointer;
+
+    &:hover {
+        background: var(--color-surface-hover);
+    }
+}
+
+// Phones: above the bottom navigation bar.
+@media (max-width: $breakpoint-md) {
+    .region {
+        inset-block-end: calc(80px + #{$space-4});
+        inset-inline: $space-4;
+    }
+
+    .banner {
+        width: auto;
+    }
+}

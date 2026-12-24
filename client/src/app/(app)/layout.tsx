@@ -8,6 +8,7 @@ import { Sidebar } from "@/components/Sidebar/Sidebar";
 import { StoreProvider } from "@/store/StoreProvider";
 import styles from "./layout.module.scss";
 import { Balance } from "@/components/Balance/Balance";
+import { SagaProgress } from "@/components/SagaProgress/SagaProgress";
 
 const AppLayout = async ({ children }: Readonly<{ children: React.ReactNode }>) => {
     const [user, account] = await Promise.all([getSessionUser(), getMyAccount()]);
@@ -16,6 +17,7 @@ const AppLayout = async ({ children }: Readonly<{ children: React.ReactNode }>) 
         <StoreProvider balance={account.balance}>
             <div className={styles.shell}>
                 <LiveUpdates />
+                <SagaProgress />
                 <Sidebar user={user} />
                 <div className={styles.column}>
                     <header className={styles.topbar}>
