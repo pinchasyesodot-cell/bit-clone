@@ -1,4 +1,4 @@
-import { getMyAccount } from "@/api/account";
+import { getMyBalance } from "@/api/account";
 import { getSessionUser } from "@/auth/session";
 import { Brand } from "@/components/Brand/Brand";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher/LanguageSwitcher";
@@ -11,10 +11,10 @@ import { Balance } from "@/components/Balance/Balance";
 import { SagaProgress } from "@/components/SagaProgress/SagaProgress";
 
 const AppLayout = async ({ children }: Readonly<{ children: React.ReactNode }>) => {
-    const [user, account] = await Promise.all([getSessionUser(), getMyAccount()]);
+    const [user, balance] = await Promise.all([getSessionUser(), getMyBalance()]);
 
     return (
-        <StoreProvider balance={account.balance}>
+        <StoreProvider balance={balance}>
             <div className={styles.shell}>
                 <LiveUpdates />
                 <SagaProgress />

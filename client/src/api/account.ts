@@ -1,5 +1,5 @@
 import "server-only";
-import { apiFetch } from "./apiFetch";
+import { apiFetch, apiRequest } from "./apiFetch";
 
 export type Account = {
     userId: string;
@@ -10,6 +10,12 @@ export type Account = {
     type: string;
 };
 
-// One entry per other user with requests pending between us.
-
 export const getMyAccount = () => apiFetch<Account>("/api/accounts/me");
+
+// For the layout: null when the account service is down, so one service can't take down every page.
+export const getMyBalance = async () => {
+    const response = await apiRequest("/api/accounts/me");
+    if (!response?.ok) return null;
+    const account = (await response.json()) as Account;
+    return account.balance;
+};

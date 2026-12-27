@@ -6,8 +6,8 @@ import { balanceLoaded } from "./accountSlice";
 import { makeStore } from "./store";
 
 type StoreProviderProps = {
-    // From the server, in agorot.
-    balance: number;
+    // From the server, in agorot; null when the account service didn't answer.
+    balance: number | null;
     children: React.ReactNode;
 };
 

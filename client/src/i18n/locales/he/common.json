@@ -5,7 +5,8 @@
     "requests": "בקשות",
     "users": "משתמשים",
     "logout": "התנתק",
-    "balance": "יתרה"
+    "balance": "יתרה",
+    "balanceUnavailable": "היתרה לא זמינה כרגע"
   },
   "common": {
     "loading": "טוען..."

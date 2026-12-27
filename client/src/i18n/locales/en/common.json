@@ -5,7 +5,8 @@
     "requests": "Requests",
     "users": "Users",
     "logout": "Sign out",
-    "balance": "Balance"
+    "balance": "Balance",
+    "balanceUnavailable": "Balance unavailable right now"
   },
   "common": {
     "loading": "Loading..."

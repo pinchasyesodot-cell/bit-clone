@@ -13,12 +13,18 @@ type BalanceProps = {
 export const Balance = ({ showLabel = false }: BalanceProps) => {
     const { t, i18n } = useT();
     const balance = useAppSelector((state) => state.account.balance);
-    if (balance === null) return null;
 
     return (
         <span className={styles.balance}>
             <span className={showLabel ? undefined : "visually-hidden"}>{t("nav.balance")}: </span>
-            {formatShekels(balance, i18n.language)}
+            {balance === null ? (
+                <span title={t("nav.balanceUnavailable")}>
+                    <span aria-hidden="true">—</span>
+                    <span className="visually-hidden">{t("nav.balanceUnavailable")}</span>
+                </span>
+            ) : (
+                formatShekels(balance, i18n.language)
+            )}
         </span>
     );
 };
