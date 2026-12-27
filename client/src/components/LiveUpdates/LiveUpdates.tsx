@@ -28,6 +28,8 @@ export const LiveUpdates = () => {
         for (const event of REQUEST_EVENTS) socket.on(event, refresh);
         for (const event of SAGA_EVENTS) socket.on(event, onSaga);
         socket.on("connect_error", (error) => console.error("socket:", error.message));
+        // Events sent while the connection was down are lost: after reconnecting, fetch the page again.
+        socket.io.on("reconnect", refresh);
 
         return () => {
             socket.disconnect();
