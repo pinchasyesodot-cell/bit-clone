@@ -15,6 +15,11 @@
     "text": "We couldn't load the data. One of the services may be unavailable right now.",
     "retry": "Try again"
   },
+  "notFound": {
+    "title": "Page not found",
+    "text": "The address may be wrong, or the page has moved.",
+    "home": "Back to the home page"
+  },
   "saga": {
     "step": "Step {{step}} of {{total}}",
     "close": "Close",
