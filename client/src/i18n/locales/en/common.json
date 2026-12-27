@@ -74,10 +74,6 @@
       "title": "Requests",
       "description": "Requests you received and requests you sent",
       "tabsLabel": "Request type",
-      "tabs": {
-        "incoming": "Received",
-        "outgoing": "Sent"
-      },
       "titles": {
         "incoming": {
           "REQUEST": "Payment request from {{name}}",

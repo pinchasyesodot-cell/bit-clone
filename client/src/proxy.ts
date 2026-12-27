@@ -5,7 +5,7 @@ import { i18nConfig } from "@/i18n/i18n.config";
 const i18nProxy = createProxy(i18nConfig);
 
 // Pages for signed-out users. Every other page needs a token.
-const AUTH_PAGES = ["/login", "/signup"];
+const AUTH_PAGES = ["/login"];
 
 export const proxy = (request: NextRequest) => {
     const { pathname } = request.nextUrl;
