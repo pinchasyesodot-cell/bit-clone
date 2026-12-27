@@ -184,6 +184,24 @@ services:
     healthcheck: *node-healthcheck
     logging: *logging
 
+  # ==============================
+  # Client
+  # ==============================
+  next-app:
+    build:
+      context: ../client
+    restart: unless-stopped
+    container_name: next_app
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      # The Next.js server calls the services through nginx, by its name on the compose network.
+      API_URL: http://nginx
+    depends_on:
+      - nginx
+    healthcheck: *node-healthcheck
+    logging: *logging
+
 volumes:
   user-db-data:
   saga-db-data:
