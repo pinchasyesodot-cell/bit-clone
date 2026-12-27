@@ -30,22 +30,22 @@ npm run dev
 
 ### Environment
 
-| Variable | Read by | When | Value |
-|---|---|---|---|
-| `API_URL` | The Next.js server only (Server Components, Server Actions) | At run time, and at build time because `src/config/env.ts` checks it on load | nginx: `http://127.0.0.1` locally, `http://nginx` inside compose |
-| `NEXT_PUBLIC_SOCKET_URL` | The browser (Socket.IO) | At build time: `next build` writes it into the browser's JavaScript | `http://localhost` |
+| Variable                 | Read by                                                     | When                                                                         | Value                                                            |
+| ------------------------ | ----------------------------------------------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `API_URL`                | The Next.js server only (Server Components, Server Actions) | At run time, and at build time because `src/config/env.ts` checks it on load | nginx: `http://127.0.0.1` locally, `http://nginx` inside compose |
+| `NEXT_PUBLIC_SOCKET_URL` | The browser (Socket.IO)                                     | At build time: `next build` writes it into the browser's JavaScript          | `http://localhost`                                               |
 
 Both are checked when the server starts (`src/instrumentation.ts`), so a missing or bad value stops it at once rather than in the middle of a request.
 
 ### Scripts
 
-| Script | What it does |
-|---|---|
-| `npm run dev` | Development server on port 3000 |
-| `npm run build` / `npm start` | Production build, and running it |
-| `npm run lint` | ESLint |
-| `npm run typecheck` | TypeScript, without emitting |
-| `npm run format` / `npm run format:check` | Prettier |
+| Script                                    | What it does                     |
+| ----------------------------------------- | -------------------------------- |
+| `npm run dev`                             | Development server on port 3000  |
+| `npm run build` / `npm start`             | Production build, and running it |
+| `npm run lint`                            | ESLint                           |
+| `npm run typecheck`                       | TypeScript, without emitting     |
+| `npm run format` / `npm run format:check` | Prettier                         |
 
 ## Structure
 
@@ -93,15 +93,15 @@ The assignment names Recoil. The client uses Redux Toolkit instead, a change app
 
 ### The options compared
 
-| | Recoil | Jotai | Redux Toolkit |
-|---|---|---|---|
-| Model | Atoms and selectors, spread across the app | Atoms and derived atoms, like Recoil | One store, split into slices; changes go through actions and reducers |
-| React 19 | Broken | Works | Works |
-| Maintained | No (archived) | Yes | Yes (the official Redux toolset) |
-| Code needed | Little | Little | More: a slice, actions and typed hooks |
-| Debugging | Basic | Basic, with an add-on | Redux DevTools: every action, the state before and after, time travel |
-| SSR in Next.js | — | A Provider per request | A store per request, made in a client Provider |
-| Fits best | — | Many small, independent pieces of state | State changed by events, where the order of changes matters |
+|                | Recoil                                     | Jotai                                   | Redux Toolkit                                                         |
+| -------------- | ------------------------------------------ | --------------------------------------- | --------------------------------------------------------------------- |
+| Model          | Atoms and selectors, spread across the app | Atoms and derived atoms, like Recoil    | One store, split into slices; changes go through actions and reducers |
+| React 19       | Broken                                     | Works                                   | Works                                                                 |
+| Maintained     | No (archived)                              | Yes                                     | Yes (the official Redux toolset)                                      |
+| Code needed    | Little                                     | Little                                  | More: a slice, actions and typed hooks                                |
+| Debugging      | Basic                                      | Basic, with an add-on                   | Redux DevTools: every action, the state before and after, time travel |
+| SSR in Next.js | —                                          | A Provider per request                  | A store per request, made in a client Provider                        |
+| Fits best      | —                                          | Many small, independent pieces of state | State changed by events, where the order of changes matters           |
 
 ### Why Redux Toolkit fits this app
 
@@ -111,9 +111,9 @@ The state that has to be shared on the client is small: the balance, and the pro
 
 Most of the app's state does not need a client store, and keeping it out keeps the store small:
 
-| State | Where it lives |
-|---|---|
+| State                                             | Where it lives                            |
+| ------------------------------------------------- | ----------------------------------------- |
 | Data from the services (users, requests, account) | Server Components, fetched on each render |
-| Search text, tab, page number | The URL (`nuqs`) |
-| Form input and errors | The form itself and `useActionState` |
-| Language | A cookie, read by next-i18next |
+| Search text, tab, page number                     | The URL (`nuqs`)                          |
+| Form input and errors                             | The form itself and `useActionState`      |
+| Language                                          | A cookie, read by next-i18next            |
