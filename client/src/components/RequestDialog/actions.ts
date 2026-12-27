@@ -8,6 +8,9 @@ export type RequestFormState = {
     sent: boolean;
 };
 
+// The most the server accepts in one request: 1,000,000 ₪.
+const MAX_AMOUNT = 100_000_000;
+
 // "25" → 2500, "25.5" → 2550. Built from the digits, not by multiplying a float:
 // 0.29 * 100 is 28.999999999999996 in JavaScript.
 const toAgorot = (shekels: string): number | null => {
@@ -18,7 +21,7 @@ const toAgorot = (shekels: string): number | null => {
 
 export const createRequest = async (_prevState: RequestFormState, formData: FormData): Promise<RequestFormState> => {
     const amount = toAgorot(String(formData.get("amount") ?? "").trim());
-    if (amount === null || amount < 1) return { error: "invalid", sent: false };
+    if (amount === null || amount < 1 || amount > MAX_AMOUNT) return { error: "invalid", sent: false };
 
     const response = await apiRequest("/api/requests", {
         method: "POST",
