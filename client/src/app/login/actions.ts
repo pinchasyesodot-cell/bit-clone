@@ -5,7 +5,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 export type LoginState = {
-    error: "invalid" | "tooMany" | "unavailable" | null;
+    error?: "invalid" | "tooMany" | "unavailable";
     // Sent back so the form keeps the ID after a failed attempt (React resets forms after an action).
     userId: string;
 };

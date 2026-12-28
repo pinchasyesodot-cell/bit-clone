@@ -8,7 +8,7 @@ import { sagaStarted } from "@/store/sagaSlice";
 import { decideRequest, type DecisionState } from "./actions";
 import styles from "./RequestActions.module.scss";
 
-const initialState: DecisionState = { error: null, sagaId: null };
+const initialState: DecisionState = {};
 
 export const RequestActions = ({ requestId }: { requestId: string }) => {
     const { t } = useT();

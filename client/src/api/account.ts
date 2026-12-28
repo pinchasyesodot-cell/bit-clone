@@ -10,12 +10,12 @@ export type Account = {
     type: string;
 };
 
-export const getMyAccount = () => apiFetch<Account>("/api/accounts/me");
+export const getMyAccount = (): Promise<Account> => apiFetch<Account>("/api/accounts/me");
 
-// For the layout: null when the account service is down, so one service can't take down every page.
-export const getMyBalance = async () => {
+// For the layout: undefined when the account service is down, so one service can't take down every page.
+export const getMyBalance = async (): Promise<number | undefined> => {
     const response = await apiRequest("/api/accounts/me");
-    if (!response?.ok) return null;
+    if (!response?.ok) return undefined;
     const account = (await response.json()) as Account;
     return account.balance;
 };

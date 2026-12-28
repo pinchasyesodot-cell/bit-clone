@@ -8,7 +8,7 @@ import { TextField } from "@/components/TextField/TextField";
 import { createRequest, type RequestFormState } from "./actions";
 import styles from "./RequestDialog.module.scss";
 
-const initialState: RequestFormState = { error: null, sent: false };
+const initialState: RequestFormState = { sent: false };
 
 type RequestDialogProps = {
     user: User;

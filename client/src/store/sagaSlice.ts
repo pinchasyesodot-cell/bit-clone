@@ -13,14 +13,14 @@ export type SagaEvent = {
 };
 
 type SagaState = {
-    activeSagaId: string | null;
-    status: SagaStatus | null;
+    activeSagaId?: string;
+    status?: SagaStatus;
     // The last status heard for each saga. A transfer can finish before the approve action
     // returns its sagaId, so the events that came first are kept, not lost.
     heard: Record<string, SagaStatus>;
 };
 
-const initialState: SagaState = { activeSagaId: null, status: null, heard: {} };
+const initialState: SagaState = { heard: {} };
 
 export const sagaSlice = createSlice({
     name: "saga",

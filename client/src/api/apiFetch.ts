@@ -5,9 +5,12 @@ import { API_URL } from "@/config/env";
 
 type ApiRequestInit = { method?: "GET" | "POST"; body?: unknown };
 
-// Any call to the API through nginx, as the signed-in user. Returns null when the API can't be reached.
+// Any call to the API through nginx, as the signed-in user. Returns undefined when the API can't be reached.
 // No token, or a token the service rejects, ends the session.
-export const apiRequest = async (path: string, { method = "GET", body }: ApiRequestInit = {}) => {
+export const apiRequest = async (
+    path: string,
+    { method = "GET", body }: ApiRequestInit = {}
+): Promise<Response | undefined> => {
     const token = (await cookies()).get("token")?.value;
     if (!token) redirect("/login");
 
@@ -24,7 +27,7 @@ export const apiRequest = async (path: string, { method = "GET", body }: ApiRequ
         });
     } catch (error) {
         console.error(`${path}: could not reach the API`, error);
-        return null;
+        return undefined;
     }
 
     // Outside try/catch on purpose: redirect() works by throwing.

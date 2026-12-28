@@ -17,7 +17,7 @@ export const Balance = ({ showLabel = false }: BalanceProps) => {
     return (
         <span className={styles.balance}>
             <span className={showLabel ? undefined : "visually-hidden"}>{t("nav.balance")}: </span>
-            {balance === null ? (
+            {balance === undefined ? (
                 <span title={t("nav.balanceUnavailable")}>
                     <span aria-hidden="true">—</span>
                     <span className="visually-hidden">{t("nav.balanceUnavailable")}</span>

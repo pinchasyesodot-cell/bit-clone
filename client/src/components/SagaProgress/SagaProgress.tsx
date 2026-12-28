@@ -51,7 +51,7 @@ const SagaBanner = () => {
 
     // A failure is shown at once; the way to success is shown step by step.
     const failed = status === "FAILED" || status === "COMPENSATING";
-    const shown: SagaStatus | null = failed ? status : STEPS[shownSteps - 1];
+    const shown: SagaStatus | undefined = failed ? status : STEPS[shownSteps - 1];
     const finished = shown === "COMPLETED" || shown === "FAILED";
 
     useEffect(() => {

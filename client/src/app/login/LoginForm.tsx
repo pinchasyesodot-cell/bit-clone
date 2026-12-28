@@ -7,7 +7,7 @@ import { TextField } from "@/components/TextField/TextField";
 import { login, type LoginState } from "./actions";
 import styles from "./LoginForm.module.scss";
 
-const initialState: LoginState = { error: null, userId: "" };
+const initialState: LoginState = { userId: "" };
 
 export const LoginForm = () => {
     const { t } = useT();

@@ -1,17 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { JSX, useEffect, useState } from "react";
 import { Provider } from "react-redux";
 import { balanceLoaded } from "./accountSlice";
 import { makeStore } from "./store";
 
 type StoreProviderProps = {
-    // From the server, in agorot; null when the account service didn't answer.
-    balance: number | null;
+    // From the server, in agorot; undefined when the account service didn't answer.
+    balance: number | undefined;
     children: React.ReactNode;
 };
 
-export const StoreProvider = ({ balance, children }: StoreProviderProps) => {
+export const StoreProvider = ({ balance, children }: StoreProviderProps): JSX.Element => {
     // Made once per tab, with the balance already in it.
     const [store] = useState(() => {
         const newStore = makeStore();
