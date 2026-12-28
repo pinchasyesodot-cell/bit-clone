@@ -2,6 +2,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { API_URL } from "@/config/env";
+import { StatusCodes } from "http-status-codes";
 
 type ApiRequestInit = { method?: "GET" | "POST"; body?: unknown };
 
@@ -31,7 +32,7 @@ export const apiRequest = async (
     }
 
     // Outside try/catch on purpose: redirect() works by throwing.
-    if (response.status === 401) redirect("/session-expired");
+    if (response.status === StatusCodes.UNAUTHORIZED) redirect("/session-expired");
     return response;
 };
 

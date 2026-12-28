@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { apiRequest } from "@/api/apiFetch";
+import { StatusCodes } from "http-status-codes";
 
 export type RequestFormState = {
     error?: "invalid" | "rejected" | "unavailable";
@@ -33,7 +34,7 @@ export const createRequest = async (_prevState: RequestFormState, formData: Form
         },
     });
 
-    if (!response || response.status >= 500) return { error: "unavailable", sent: false };
+    if (!response || response.status >= StatusCodes.INTERNAL_SERVER_ERROR) return { error: "unavailable", sent: false };
     if (!response.ok) return { error: "rejected", sent: false };
 
     // The pending counts changed: render these pages again with fresh data.

@@ -1,6 +1,7 @@
 "use server";
 
 import { API_URL } from "@/config/env";
+import { StatusCodes } from "http-status-codes";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -29,7 +30,7 @@ export const login = async (_prevState: LoginState, formData: FormData): Promise
         return { error: "unavailable", userId };
     }
 
-    if (response.status === 429) return { error: "tooMany", userId };
+    if (response.status === StatusCodes.TOO_MANY_REQUESTS) return { error: "tooMany", userId };
     if (!response.ok) return { error: "invalid", userId };
 
     const token = response.headers.get("authorization")?.replace(/^Bearer /, "");

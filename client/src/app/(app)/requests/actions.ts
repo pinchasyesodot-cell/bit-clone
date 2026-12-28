@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { apiRequest } from "@/api/apiFetch";
+import { StatusCodes } from "http-status-codes/build/cjs/status-codes";
 
 export type DecisionState = {
     error?: "rejected" | "unavailable";
@@ -19,7 +20,7 @@ export const decideRequest = async (_prevState: DecisionState, formData: FormDat
         method: "POST",
     });
 
-    if (!response || response.status >= 500) return { error: "unavailable" };
+    if (!response || response.status >= StatusCodes.INTERNAL_SERVER_ERROR) return { error: "unavailable" };
     if (!response.ok) return { error: "rejected" };
 
     // Statuses, balances and pending counts changed.
