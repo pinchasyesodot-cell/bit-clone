@@ -6,6 +6,7 @@ import { Button } from "@/components/Button/Button";
 import { TextField } from "@/components/TextField/TextField";
 import { login, type LoginState } from "./actions";
 import styles from "./LoginForm.module.scss";
+import { publicConfig } from "@/config/publicConfig";
 
 const initialState: LoginState = { userId: "" };
 
@@ -23,8 +24,8 @@ export const LoginForm = () => {
                 defaultValue={state.userId}
                 inputMode="numeric"
                 autoComplete="username"
-                pattern="[0-9]{9}"
-                maxLength={9}
+                pattern={`^[0-9]{${publicConfig.limits.userIdLength}}$`}
+                maxLength={publicConfig.limits.userIdLength}
                 required
             />
             <TextField

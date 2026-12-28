@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { apiRequest } from "@/api/apiFetch";
 import { StatusCodes } from "http-status-codes/build/cjs/status-codes";
+import { config } from "@/config/config";
 
 export type DecisionState = {
     error?: "rejected" | "unavailable";
@@ -16,7 +17,7 @@ export const decideRequest = async (_prevState: DecisionState, formData: FormDat
     const decision = formData.get("decision");
     if (decision !== "approve" && decision !== "decline") return { error: "rejected" };
 
-    const response = await apiRequest(`/api/requests/${encodeURIComponent(requestId)}/${decision}`, {
+    const response = await apiRequest(`${config.api.endpoints.requests}/${encodeURIComponent(requestId)}/${decision}`, {
         method: "POST",
     });
 

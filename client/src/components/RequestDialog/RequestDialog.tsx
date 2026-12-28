@@ -7,6 +7,7 @@ import { Button } from "@/components/Button/Button";
 import { TextField } from "@/components/TextField/TextField";
 import { createRequest, type RequestFormState } from "./actions";
 import styles from "./RequestDialog.module.scss";
+import { publicConfig } from "@/config/publicConfig";
 
 const initialState: RequestFormState = { sent: false };
 
@@ -71,7 +72,11 @@ export const RequestDialog = ({ user, onClose, onSent }: RequestDialogProps) => 
                     autoComplete="off"
                     required
                 />
-                <TextField label={t("requestDialog.description")} name="description" maxLength={200} />
+                <TextField
+                    label={t("requestDialog.description")}
+                    name="description"
+                    maxLength={publicConfig.limits.descriptionMaxLength}
+                />
 
                 {state.error && (
                     <p role="alert" className={styles.error}>

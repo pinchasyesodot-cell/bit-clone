@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { io } from "socket.io-client";
-import { SOCKET_URL } from "@/config/publicEnv";
+import { publicConfig } from "@/config/publicConfig";
 import { useAppDispatch } from "@/store/hooks";
 import { sagaEventReceived, type SagaEvent } from "@/store/sagaSlice";
 
@@ -18,7 +18,7 @@ export const LiveUpdates = () => {
 
     useEffect(() => {
         // withCredentials: the browser sends the token cookie, and saga-service checks it.
-        const socket = io(SOCKET_URL, { withCredentials: true });
+        const socket = io(publicConfig.socketUrl, { withCredentials: true });
         const refresh = () => router.refresh();
         const onSaga = (saga: SagaEvent) => {
             dispatch(sagaEventReceived(saga));

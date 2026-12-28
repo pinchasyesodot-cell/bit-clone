@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createProxy } from "next-i18next/proxy";
 import { i18nConfig } from "@/i18n/i18n.config";
+import { config as appConfig } from "@/config/config";
 
 const i18nProxy = createProxy(i18nConfig);
 
@@ -9,7 +10,7 @@ const AUTH_PAGES = ["/login"];
 
 export const proxy = (request: NextRequest) => {
     const { pathname } = request.nextUrl;
-    const isSignedIn = request.cookies.has("token");
+    const isSignedIn = request.cookies.has(appConfig.auth.tokenCookie);
     const isAuthPage = AUTH_PAGES.some((page) => pathname === page || pathname.startsWith(`${page}/`));
 
     if (!isSignedIn && !isAuthPage) {

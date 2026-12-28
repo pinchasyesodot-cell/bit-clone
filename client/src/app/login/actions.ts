@@ -1,6 +1,6 @@
 "use server";
 
-import { API_URL } from "@/config/env";
+import { config } from "@/config/config";
 import { StatusCodes } from "http-status-codes";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -11,15 +11,12 @@ export type LoginState = {
     userId: string;
 };
 
-// Same lifetime as the token user-service issues (Max-Age=3600).
-const TOKEN_MAX_AGE_SECONDS = 60 * 60;
-
 export const login = async (_prevState: LoginState, formData: FormData): Promise<LoginState> => {
     const userId = String(formData.get("userId") ?? "");
 
     let response: Response;
     try {
-        response = await fetch(new URL("/api/users/login", API_URL), {
+        response = await fetch(new URL(config.api.endpoints.login, config.api.url), {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ userId, password: formData.get("password") }),
@@ -36,14 +33,14 @@ export const login = async (_prevState: LoginState, formData: FormData): Promise
     const token = response.headers.get("authorization")?.replace(/^Bearer /, "");
     if (!token) return { error: "unavailable", userId };
 
-    (await cookies()).set("token", token, {
+    (await cookies()).set(config.auth.tokenCookie, token, {
         httpOnly: true,
         sameSite: "lax",
         secure: process.env.NODE_ENV === "production",
         path: "/",
-        maxAge: TOKEN_MAX_AGE_SECONDS,
+        maxAge: config.auth.tokenMaxAgeSeconds,
     });
 
     // Outside try/catch on purpose: redirect() works by throwing.
-    redirect("/account");
+    redirect(config.api.endpoints.myAccount);
 };

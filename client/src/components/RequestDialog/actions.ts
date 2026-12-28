@@ -3,14 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { apiRequest } from "@/api/apiFetch";
 import { StatusCodes } from "http-status-codes";
+import { publicConfig } from "@/config/publicConfig";
+import { config } from "@/config/config";
 
 export type RequestFormState = {
     error?: "invalid" | "rejected" | "unavailable";
     sent: boolean;
 };
-
-// The most the server accepts in one request: 1,000,000 ₪.
-const MAX_AMOUNT = 100_000_000;
 
 // "25" → 2500, "25.5" → 2550. Built from the digits, not by multiplying a float:
 // 0.29 * 100 is 28.999999999999996 in JavaScript.
@@ -22,9 +21,10 @@ const toAgorot = (shekels: string): number | undefined => {
 
 export const createRequest = async (_prevState: RequestFormState, formData: FormData): Promise<RequestFormState> => {
     const amount = toAgorot(String(formData.get("amount") ?? "").trim());
-    if (amount === undefined || amount < 1 || amount > MAX_AMOUNT) return { error: "invalid", sent: false };
+    if (amount === undefined || amount < 1 || amount > publicConfig.limits.maxAmount)
+        return { error: "invalid", sent: false };
 
-    const response = await apiRequest("/api/requests", {
+    const response = await apiRequest(config.api.endpoints.requests, {
         method: "POST",
         body: {
             targetId: formData.get("targetId"),

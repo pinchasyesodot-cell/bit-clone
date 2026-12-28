@@ -1,7 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { API_URL } from "@/config/env";
+import { config } from "@/config/config";
 import { StatusCodes } from "http-status-codes";
 
 type ApiRequestInit = { method?: "GET" | "POST"; body?: unknown };
@@ -12,12 +12,12 @@ export const apiRequest = async (
     path: string,
     { method = "GET", body }: ApiRequestInit = {}
 ): Promise<Response | undefined> => {
-    const token = (await cookies()).get("token")?.value;
+    const token = (await cookies()).get(config.auth.tokenCookie)?.value;
     if (!token) redirect("/login");
 
     let response: Response;
     try {
-        response = await fetch(new URL(path, API_URL), {
+        response = await fetch(new URL(path, config.api.url), {
             method,
             headers: {
                 Authorization: `Bearer ${token}`,
