@@ -30,10 +30,10 @@ npm run dev
 
 ### Environment
 
-| Variable                 | Read by                                                     | When                                                                         | Value                                                            |
-| ------------------------ | ----------------------------------------------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Variable                 | Read by                                                     | When                                                                            | Value                                                            |
+| ------------------------ | ----------------------------------------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | `API_URL`                | The Next.js server only (Server Components, Server Actions) | At run time, and at build time because `src/config/config.ts` checks it on load | nginx: `http://127.0.0.1` locally, `http://nginx` inside compose |
-| `NEXT_PUBLIC_SOCKET_URL` | The browser (Socket.IO)                                     | At build time: `next build` writes it into the browser's JavaScript          | `http://localhost`                                               |
+| `NEXT_PUBLIC_SOCKET_URL` | The browser (Socket.IO)                                     | At build time: `next build` writes it into the browser's JavaScript             | `http://localhost`                                               |
 
 Both are checked when the server starts (`src/instrumentation.ts`), so a missing or bad value stops it at once rather than in the middle of a request.
 
