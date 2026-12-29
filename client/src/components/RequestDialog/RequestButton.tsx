@@ -21,7 +21,7 @@ export const RequestButton = ({ user }: { user: User }) => {
                 onClick={() => setOpen(true)}
                 aria-label={t("requestDialog.openFor", { name: user.userName })}
             >
-                <ArrowLeftRight size={16} aria-hidden="true" />
+                <ArrowLeftRight size="1rem" aria-hidden="true" />
                 {t("requestDialog.open")}
             </Button>
 

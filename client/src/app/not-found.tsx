@@ -13,7 +13,7 @@ const NotFound = async () => {
         <main className={styles.page}>
             <Card>
                 <div className={styles.content}>
-                    <SearchX size={40} aria-hidden="true" className={styles.icon} />
+                    <SearchX size="2.5rem" aria-hidden="true" className={styles.icon} />
                     <h1 className={styles.title}>{t("notFound.title")}</h1>
                     <p className={styles.text}>{t("notFound.text")}</p>
                     <Link href="/" className={buttonClassName()}>

@@ -30,8 +30,8 @@
 .avatar {
     display: grid;
     place-items: center;
-    width: 40px;
-    height: 40px;
+    width: 2.5rem;
+    height: 2.5rem;
     flex-shrink: 0;
     border-radius: 50%;
     background: var(--color-nav-bg);
@@ -51,7 +51,7 @@
 }
 
 .id {
-    font-size: 13px;
+    font-size: 0.8125rem;
     color: var(--color-text-muted);
 }
 
@@ -68,10 +68,10 @@
 }
 
 .badge {
-    padding: 2px $space-2;
+    padding: 0.125rem $space-2;
     // A small radius, not a pill: if the text breaks into two lines, it still looks right.
     border-radius: $radius-sm;
-    font-size: 13px;
+    font-size: 0.8125rem;
     font-weight: 500;
     line-height: 1.4;
 }

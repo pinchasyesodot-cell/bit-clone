@@ -73,7 +73,7 @@
 
 // slate-11 on blue-3 is 5.3:1.
 .userId {
-    font-size: 13px;
+    font-size: 0.8125rem;
     color: var(--color-text-muted);
 }
 
@@ -114,7 +114,7 @@
         a {
             flex-direction: column;
             gap: $space-1;
-            font-size: 12px;
+            font-size: 0.75rem;
         }
     }
 

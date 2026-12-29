@@ -7,7 +7,7 @@
 }
 
 .label {
-    font-size: 14px;
+    font-size: 0.875rem;
     font-weight: 500;
 }
 
@@ -31,12 +31,12 @@
 }
 
 .hint {
-    font-size: 13px;
+    font-size: 0.8125rem;
     color: var(--color-text-muted);
 }
 
 // red-11 on white is 5.2:1.
 .error {
-    font-size: 13px;
+    font-size: 0.8125rem;
     color: var(--color-danger);
 }

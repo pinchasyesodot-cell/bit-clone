@@ -1,13 +1,13 @@
 @use "../../styles/variables" as *;
 
 .dialog {
-    width: min(440px, calc(100% - #{$space-8}));
+    width: min(27.5rem, calc(100% - #{$space-8}));
     padding: $space-6;
     border: 1px solid var(--color-border);
     border-radius: $radius-lg;
     background: var(--color-surface);
     color: var(--color-text);
-    box-shadow: 0 20px 50px rgb(0 0 0 / 20%);
+    box-shadow: 0 1.25rem 3.125rem rgb(0 0 0 / 20%);
 
     // The dimmed page behind a modal dialog.
     &::backdrop {
@@ -16,13 +16,13 @@
 }
 
 .title {
-    font-size: 20px;
+    font-size: 1.25rem;
     font-weight: 700;
 }
 
 .subtitle {
     margin-block-end: $space-6;
-    font-size: 13px;
+    font-size: 0.8125rem;
     color: var(--color-text-muted);
 }
 
@@ -41,7 +41,7 @@
 .legend {
     margin-block-end: $space-2;
     padding: 0;
-    font-size: 14px;
+    font-size: 0.875rem;
     font-weight: 500;
 }
 
@@ -74,7 +74,7 @@
     border-radius: $radius-md;
     background: var(--color-danger-bg);
     color: var(--color-danger-text);
-    font-size: 14px;
+    font-size: 0.875rem;
 }
 
 .actions {

@@ -17,7 +17,7 @@ export const LanguageSwitcher = () => {
             title={t("language.switch")}
             onClick={() => void changeLanguage(otherLanguage)}
         >
-            <Languages size={18} aria-hidden="true" />
+            <Languages size="1.125rem" aria-hidden="true" />
             <span className="hide-on-phone">{t("language.switch")}</span>
         </Button>
     );

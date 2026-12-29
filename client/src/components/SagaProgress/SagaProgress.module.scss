@@ -12,13 +12,13 @@
     display: flex;
     align-items: flex-start;
     gap: $space-3;
-    width: min(360px, calc(100vw - #{$space-8}));
+    width: min(22.5rem, calc(100vw - #{$space-8}));
     padding: $space-4;
     border: 1px solid var(--color-border);
     border-inline-start-width: 4px;
     border-radius: $radius-md;
     background: var(--color-surface);
-    box-shadow: 0 10px 30px rgb(0 0 0 / 15%);
+    box-shadow: 0 0.625rem 1.875rem rgb(0 0 0 / 15%);
 }
 
 .text {
@@ -26,7 +26,7 @@
 }
 
 .step {
-    font-size: 13px;
+    font-size: 0.8125rem;
     color: var(--color-text-muted);
 }
 
@@ -79,7 +79,7 @@
 // Phones: above the bottom navigation bar.
 @media (max-width: $breakpoint-md) {
     .region {
-        inset-block-end: calc(80px + #{$space-4});
+        inset-block-end: calc(5rem + #{$space-4});
         inset-inline: $space-4;
     }
 

@@ -24,7 +24,7 @@ export const SearchBox = () => {
 
     return (
         <div className={styles.box}>
-            <Search size={18} aria-hidden="true" className={styles.icon} />
+            <Search size="1.125rem" aria-hidden="true" className={styles.icon} />
             <input
                 type="search"
                 className={styles.input}

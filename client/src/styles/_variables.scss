@@ -1,21 +1,21 @@
-$sidebar-width: 220px;
+$sidebar-width: 13.75rem;
 
-$radius-sm: 6px;
-$radius-md: 10px;
-$radius-lg: 16px;
+$radius-sm: 0.375rem;
+$radius-md: 0.625rem;
+$radius-lg: 1rem;
 
-$space-1: 4px;
-$space-2: 8px;
-$space-3: 12px;
-$space-4: 16px;
-$space-6: 24px;
-$space-8: 32px;
+$space-1: 0.25rem;
+$space-2: 0.5rem;
+$space-3: 0.75rem;
+$space-4: 1rem;
+$space-6: 1.5rem;
+$space-8: 2rem;
 
 $shadow-card:
-    0 1px 2px rgb(0 0 0 / 6%),
-    0 1px 3px rgb(0 0 0 / 10%);
+    0 0.0625rem 0.125rem rgb(0 0 0 / 6%),
+    0 0.0625rem 0.1875rem rgb(0 0 0 / 10%);
 
-$content-max-width: 1100px;
-$breakpoint-md: 768px;
+$content-max-width: 68.75rem;
+$breakpoint-md: 48rem;
 
 $transition: 150ms ease;

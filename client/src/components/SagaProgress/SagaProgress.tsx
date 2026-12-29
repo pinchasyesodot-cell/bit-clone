@@ -65,11 +65,11 @@ const SagaBanner = () => {
     return (
         <div className={`${styles.banner} ${TONE[shown]}`}>
             {shown === "COMPLETED" ? (
-                <CircleCheck size={22} aria-hidden="true" />
+                <CircleCheck size="1.375rem" aria-hidden="true" />
             ) : shown === "FAILED" ? (
-                <CircleX size={22} aria-hidden="true" />
+                <CircleX size="1.375rem" aria-hidden="true" />
             ) : (
-                <LoaderCircle size={22} aria-hidden="true" className={styles.spin} />
+                <LoaderCircle size="1.375rem" aria-hidden="true" className={styles.spin} />
             )}
             <div className={styles.text}>
                 {!failed && <p className={styles.step}>{t("saga.step", { step: shownSteps, total: STEPS.length })}</p>}
@@ -81,7 +81,7 @@ const SagaBanner = () => {
                 onClick={() => dispatch(sagaCleared())}
                 aria-label={t("saga.close")}
             >
-                <X size={16} aria-hidden="true" />
+                <X size="1rem" aria-hidden="true" />
             </button>
         </div>
     );

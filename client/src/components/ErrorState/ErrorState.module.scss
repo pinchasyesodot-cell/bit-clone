@@ -1,7 +1,7 @@
 @use "../../styles/variables" as *;
 
 .wrapper {
-    max-width: 480px;
+    max-width: 30rem;
     margin-inline: auto;
     padding-block: $space-8;
 }
@@ -14,7 +14,7 @@
 }
 
 .title {
-    font-size: 22px;
+    font-size: 1.375rem;
     font-weight: 700;
 }
 

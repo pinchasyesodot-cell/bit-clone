@@ -30,7 +30,7 @@ export const Sidebar = ({ user }: { user: SessionUser }) => {
                 {LINKS.map(({ href, labelKey, Icon }) => (
                     <li key={href}>
                         <Link href={href} aria-current={pathname.startsWith(href) ? "page" : undefined}>
-                            <Icon size={20} aria-hidden="true" />
+                            <Icon size="1.25rem" aria-hidden="true" />
                             <span>{t(labelKey)}</span>
                         </Link>
                     </li>
