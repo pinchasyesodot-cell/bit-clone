@@ -13,6 +13,7 @@ export const config = {
             myAccount: "/api/accounts/me",
             requests: "/api/requests",
             requestSummary: "/api/requests/summary",
+            signup: "/api/users",
         },
     },
     auth: {

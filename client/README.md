@@ -54,6 +54,7 @@ src/
   app/                  Routes (App Router)
     (app)/              Signed-in pages, under one layout: account, users, requests
     login/              Sign-in page and its Server Action
+    signup/             Sign-up page and its Server Action
     session-expired/    Clears the cookie after a 401, then goes to /login
     health/             For Docker's healthcheck
   api/                  Server-only calls to the services through nginx
@@ -68,6 +69,8 @@ src/
 ```
 
 ## How it works
+
+**Signing up.** The signup Server Action creates the user through the user service, which opens their account, and sends them to the sign-in page with a note that the account is ready.
 
 **Signing in.** The login Server Action calls the user service, takes the JWT from the response and stores it in an `httpOnly` cookie, so browser JavaScript can never read it. The Next.js server reads the cookie and sends `Authorization: Bearer …` to the services. A `401` from any service ends the session at `/session-expired`.
 

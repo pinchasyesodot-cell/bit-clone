@@ -13,5 +13,7 @@ export const publicConfig = {
         descriptionMaxLength: 200,
         // In agorot: 1,000,000 ₪.
         maxAmount: 100_000_000,
+        passwordMinLength: 6,
+        passwordMaxLength: 72,
     },
 };
