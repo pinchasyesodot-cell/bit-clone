@@ -14,6 +14,12 @@ const eslintConfig = defineConfig([
         "build/**",
         "next-env.d.ts",
     ]),
+    {
+        rules: {
+            // A type is imported with `type`, so the reader sees it is gone at run time.
+            "@typescript-eslint/consistent-type-imports": ["error", { fixStyle: "inline-type-imports" }],
+        },
+    },
     prettier,
 ]);
 
