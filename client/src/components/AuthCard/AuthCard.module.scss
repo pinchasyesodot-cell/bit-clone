@@ -1,0 +1,57 @@
+@use "../../styles/variables" as *;
+
+.page {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: $space-6 $space-4;
+}
+
+.corner {
+    position: fixed;
+    inset-block-start: $space-4;
+    inset-inline-end: $space-4;
+}
+
+.panel {
+    width: 100%;
+    max-width: 25rem;
+}
+
+.header {
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+    margin-block-end: $space-6;
+}
+
+.title {
+    margin-block-start: $space-4;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.subtitle {
+    color: var(--color-text-muted);
+}
+
+.notice {
+    margin-block-end: $space-4;
+    padding: $space-3;
+    border-radius: $radius-md;
+    background: var(--color-success-bg);
+    color: var(--color-success-text);
+    font-size: 0.875rem;
+}
+
+.footer {
+    margin-block-start: $space-6;
+    text-align: center;
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+
+    a {
+        color: var(--color-primary);
+        font-weight: 600;
+    }
+}

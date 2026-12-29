@@ -1,7 +1,22 @@
+# dependencies and build output
 node_modules/
 dist/
+coverage/
+
+# logs
 logs/
+npm-debug.log*
+
+# env files: only the examples are committed
 .env*
 !.env.example
 !.env.docker.example
+
+# Next.js
 .next/
+next-env.d.ts
+*.tsbuildinfo
+
+# misc
+.DS_Store
+*.pem

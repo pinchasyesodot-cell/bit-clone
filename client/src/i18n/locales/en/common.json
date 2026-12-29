@@ -1,0 +1,166 @@
+{
+  "nav": {
+    "label": "Main menu",
+    "account": "My account",
+    "requests": "Requests",
+    "users": "Users",
+    "logout": "Sign out",
+    "balance": "Balance",
+    "balanceUnavailable": "Balance unavailable right now"
+  },
+  "common": {
+    "loading": "Loading..."
+  },
+  "error": {
+    "title": "Something went wrong",
+    "text": "We couldn't load the data. One of the services may be unavailable right now.",
+    "retry": "Try again"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "The address may be wrong, or the page has moved.",
+    "home": "Back to the home page"
+  },
+  "saga": {
+    "step": "Step {{step}} of {{total}}",
+    "close": "Close",
+    "status": {
+      "PENDING": "Taking the money from the payer...",
+      "PROCESSING": "Transferring the money...",
+      "COMPLETED": "The money was transferred",
+      "COMPENSATING": "The transfer failed, returning the money...",
+      "FAILED": "The transfer failed"
+    }
+  },
+  "requestDialog": {
+    "open": "Request",
+    "openFor": "Request with {{name}}",
+    "title": "Request with {{name}}",
+    "type": "What would you like to do?",
+    "request": "Ask for money",
+    "send": "Send money",
+    "amount": "Amount (₪)",
+    "amountHint": "For example 25 or 25.50",
+    "amountInvalid": "The amount is not valid. For example 25 or 25.50",
+    "description": "Note (optional)",
+    "submit": "Send",
+    "submitting": "Sending...",
+    "cancel": "Cancel",
+    "errors": {
+      "invalid": "The amount is not valid. Up to two digits after the point",
+      "rejected": "The request was rejected. Check the details and try again",
+      "unavailable": "The service is unavailable. Try again later"
+    }
+  },
+  "pages": {
+    "account": {
+      "title": "My account",
+      "description": "Your balance and account details",
+      "balance": "Balance",
+      "details": "Account details",
+      "accountNumber": "Account number",
+      "name": "Name",
+      "userId": "ID number",
+      "pending": "Pending requests",
+      "incoming_zero": "No requests are waiting for you",
+      "incoming_one": "1 request is waiting for your approval",
+      "incoming_other": "{{count}} requests are waiting for your approval",
+      "outgoing_zero": "None of the requests you sent are pending",
+      "outgoing_one": "1 request you sent is still pending",
+      "outgoing_other": "{{count}} requests you sent are still pending",
+      "toRequests": "All requests"
+    },
+    "requests": {
+      "title": "Requests",
+      "description": "Requests you received and requests you sent",
+      "tabsLabel": "Request type",
+      "titles": {
+        "incoming": {
+          "REQUEST": "Payment request from {{name}}",
+          "SEND": "Transfer from {{name}}"
+        },
+        "outgoing": {
+          "REQUEST": "You asked {{name}}",
+          "SEND": "You offered to pay {{name}}"
+        }
+      },
+      "status": {
+        "PENDING": "Pending",
+        "PROCESSING": "Processing",
+        "COMPLETED": "Completed",
+        "FAILED": "Failed",
+        "COMPENSATING": "Refunding",
+        "DECLINED": "Declined"
+      },
+      "approve": "Approve",
+      "decline": "Decline",
+      "empty": "No requests here",
+      "unknownUser": "Unknown user",
+      "pagingLabel": "Pages",
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {{page}} of {{lastPage}}",
+      "errors": {
+        "rejected": "This can't be done. The request may already be handled",
+        "unavailable": "The service is unavailable. Try again later"
+      }
+    },
+    "users": {
+      "title": "Users",
+      "description": "Find users and send a request",
+      "searchLabel": "Search users",
+      "searchPlaceholder": "Search by name",
+      "searching": "Searching...",
+      "empty": "No users found",
+      "incoming": "{{count}} waiting for you",
+      "outgoing": "{{count}} you sent",
+      "incoming_one": "1 request waiting for your approval",
+      "incoming_other": "{{count}} requests waiting for your approval",
+      "outgoing_one": "You sent 1 request",
+      "outgoing_other": "You sent {{count}} requests"
+    },
+    "login": {
+      "title": "Sign in",
+      "subtitle": "Use your ID number and password",
+      "userId": "ID number",
+      "userIdHint": "9 digits",
+      "userIdInvalid": "An ID number is 9 digits",
+      "password": "Password",
+      "submit": "Sign in",
+      "submitting": "Signing in...",
+      "signedUp": "You're signed up. Sign in to continue",
+      "noAccount": "No account yet?",
+      "toSignup": "Sign up",
+      "errors": {
+        "invalid": "Wrong ID number or password",
+        "tooMany": "Too many attempts. Try again in a few minutes",
+        "unavailable": "The service is unavailable. Try again later"
+      }
+    },
+    "signup": {
+      "title": "Sign up",
+      "subtitle": "Open an account with your ID number",
+      "userId": "ID number",
+      "userIdHint": "9 digits",
+      "userIdInvalid": "An ID number is 9 digits",
+      "userName": "Full name",
+      "password": "Password",
+      "passwordHint": "6–72 characters: English letters, digits and symbols",
+      "passwordInvalid": "A password is 6–72 characters, English letters, digits and symbols only",
+      "confirmPassword": "Confirm password",
+      "submit": "Sign up",
+      "submitting": "Signing up...",
+      "haveAccount": "Already have an account?",
+      "toLogin": "Sign in",
+      "errors": {
+        "mismatch": "The passwords don't match",
+        "exists": "There is already a user with this ID number",
+        "invalid": "Some details are not valid. Check them and try again",
+        "unavailable": "The service is unavailable. Try again later"
+      }
+    }
+  },
+  "language": {
+    "switch": "עברית"
+  }
+}

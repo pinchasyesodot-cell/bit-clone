@@ -1,0 +1,125 @@
+@use "../../styles/variables" as *;
+
+.sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    width: $sidebar-width;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: $space-8;
+    padding: $space-6 $space-4;
+    background: var(--color-nav-bg);
+    border-inline-end: 1px solid var(--color-nav-border);
+    color: var(--color-nav-text);
+}
+
+.brandSlot {
+    padding-inline: $space-2;
+}
+
+.links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: $space-1;
+
+    a {
+        display: flex;
+        align-items: center;
+        gap: $space-3;
+        padding: $space-2 $space-3;
+        border-radius: $radius-md;
+        color: var(--color-nav-text);
+        font-weight: 500;
+        transition:
+            background-color $transition,
+            color $transition;
+
+        &:hover {
+            background: var(--color-nav-hover);
+        }
+
+        &[aria-current="page"] {
+            background: var(--color-surface);
+            font-weight: 600;
+            box-shadow: $shadow-card;
+        }
+    }
+}
+
+// The account area at the bottom of the sidebar.
+.footer {
+    margin-block-start: auto;
+    display: flex;
+    flex-direction: column;
+    gap: $space-3;
+    padding-block-start: $space-4;
+    border-block-start: 1px solid var(--color-nav-border);
+}
+
+.user {
+    display: flex;
+    flex-direction: column;
+    padding-inline: $space-2;
+}
+
+.userName {
+    font-weight: 600;
+}
+
+// slate-11 on blue-3 is 5.3:1.
+.userId {
+    font-size: 0.8125rem;
+    color: var(--color-text-muted);
+}
+
+.footerActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
+}
+
+.balance {
+    margin-block-start: $space-1;
+    font-weight: 600;
+}
+
+// Phones: a bar at the bottom of the screen, like an app.
+@media (max-width: $breakpoint-md) {
+    .sidebar {
+        position: fixed;
+        inset-block-end: 0;
+        inset-inline: 0;
+        top: auto;
+        z-index: 10;
+        height: auto;
+        width: auto;
+        padding: $space-2;
+        border-inline-end: 0;
+        border-block-start: 1px solid var(--color-nav-border);
+    }
+
+    .brandSlot {
+        display: none;
+    }
+
+    .links {
+        flex-direction: row;
+        justify-content: space-around;
+
+        a {
+            flex-direction: column;
+            gap: $space-1;
+            font-size: 0.75rem;
+        }
+    }
+
+    // On phones the top bar has the language and sign-out buttons.
+    .footer {
+        display: none;
+    }
+}

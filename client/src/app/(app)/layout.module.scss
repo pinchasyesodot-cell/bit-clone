@@ -1,0 +1,46 @@
+@use "../../styles/variables" as *;
+
+.shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+.column {
+    flex: 1;
+    min-width: 0;
+}
+
+// Desktop shows the brand in the sidebar, so the top bar is for phones only.
+.topbar {
+    display: none;
+}
+
+.topbarActions {
+    display: flex;
+    gap: $space-2;
+}
+
+.content {
+    max-width: $content-max-width;
+    margin-inline: auto;
+    padding: $space-8 $space-6;
+}
+
+@media (max-width: $breakpoint-md) {
+    .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: $space-3 $space-4;
+        background: var(--color-nav-bg);
+        border-block-end: 1px solid var(--color-nav-border);
+    }
+
+    .content {
+        // room for the bottom navigation bar
+        padding: $space-6 $space-4 6rem;
+    }
+}

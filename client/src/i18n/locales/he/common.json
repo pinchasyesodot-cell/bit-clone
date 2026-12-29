@@ -1,0 +1,173 @@
+{
+  "nav": {
+    "label": "תפריט ראשי",
+    "account": "החשבון שלי",
+    "requests": "בקשות",
+    "users": "משתמשים",
+    "logout": "התנתק",
+    "balance": "יתרה",
+    "balanceUnavailable": "היתרה לא זמינה כרגע"
+  },
+  "common": {
+    "loading": "טוען..."
+  },
+  "error": {
+    "title": "משהו השתבש",
+    "text": "לא הצלחנו לטעון את הנתונים. ייתכן שאחד השירותים לא זמין כרגע.",
+    "retry": "נסה שוב"
+  },
+  "notFound": {
+    "title": "הדף לא נמצא",
+    "text": "ייתכן שהכתובת שגויה, או שהדף הועבר.",
+    "home": "חזרה לדף הבית"
+  },
+  "saga": {
+    "step": "שלב {{step}} מתוך {{total}}",
+    "close": "סגירה",
+    "status": {
+      "PENDING": "מורידים את הכסף מחשבון המשלם...",
+      "PROCESSING": "מעבירים את הכסף למקבל...",
+      "COMPLETED": "הכסף הועבר",
+      "COMPENSATING": "ההעברה נכשלה, מחזירים את הכסף...",
+      "FAILED": "ההעברה נכשלה"
+    }
+  },
+  "requestDialog": {
+    "open": "בקשה",
+    "openFor": "בקשה מול {{name}}",
+    "title": "בקשה מול {{name}}",
+    "type": "מה רוצים לעשות?",
+    "request": "לבקש כסף",
+    "send": "להעביר כסף",
+    "amount": "סכום (₪)",
+    "amountHint": "לדוגמה 25 או 25.50",
+    "amountInvalid": "הסכום לא תקין. לדוגמה 25 או 25.50",
+    "description": "הערה (לא חובה)",
+    "submit": "שליחה",
+    "submitting": "שולח...",
+    "cancel": "ביטול",
+    "errors": {
+      "invalid": "הסכום לא תקין. אפשר עד שתי ספרות אחרי הנקודה",
+      "rejected": "הבקשה נדחתה. בדוק את הפרטים ונסה שוב",
+      "unavailable": "השירות לא זמין כרגע. נסה שוב מאוחר יותר"
+    }
+  },
+
+  "pages": {
+    "account": {
+      "title": "החשבון שלי",
+      "description": "היתרה ופרטי החשבון שלך",
+      "balance": "יתרה",
+      "details": "פרטי החשבון",
+      "accountNumber": "מספר חשבון",
+      "name": "שם",
+      "userId": "מספר תעודת זהות",
+      "pending": "בקשות ממתינות",
+      "incoming_zero": "אין בקשות שמחכות לאישור שלך",
+      "incoming_one": "בקשה אחת מחכה לאישור שלך",
+      "incoming_two": "שתי בקשות מחכות לאישור שלך",
+      "incoming_other": "{{count}} בקשות מחכות לאישור שלך",
+      "outgoing_zero": "אין בקשות ששלחת שעדיין ממתינות",
+      "outgoing_one": "בקשה אחת ששלחת עדיין ממתינה",
+      "outgoing_two": "שתי בקשות ששלחת עדיין ממתינות",
+      "outgoing_other": "{{count}} בקשות ששלחת עדיין ממתינות",
+      "toRequests": "לכל הבקשות"
+    },
+    "requests": {
+      "title": "בקשות",
+      "description": "בקשות שקיבלת ובקשות ששלחת",
+      "tabsLabel": "סוג הבקשות",
+      "tabs": {
+        "incoming": "קיבלתי",
+        "outgoing": "שלחתי"
+      },
+      "titles": {
+        "incoming": {
+          "REQUEST": "בקשת תשלום מאת {{name}}",
+          "SEND": "העברה מאת {{name}}"
+        },
+        "outgoing": {
+          "REQUEST": "ביקשת מ־{{name}}",
+          "SEND": "הצעת להעביר ל־{{name}}"
+        }
+      },
+      "status": {
+        "PENDING": "ממתינה",
+        "PROCESSING": "בביצוע",
+        "COMPLETED": "הושלמה",
+        "FAILED": "נכשלה",
+        "COMPENSATING": "מחזירים את הכסף",
+        "DECLINED": "נדחתה"
+      },
+      "approve": "אישור",
+      "decline": "דחייה",
+      "empty": "אין כאן בקשות",
+      "unknownUser": "משתמש לא ידוע",
+      "pagingLabel": "דפים",
+      "previous": "הקודם",
+      "next": "הבא",
+      "pageOf": "עמוד {{page}} מתוך {{lastPage}}",
+      "errors": {
+        "rejected": "לא ניתן לבצע את הפעולה. ייתכן שהבקשה כבר טופלה",
+        "unavailable": "השירות לא זמין כרגע. נסה שוב מאוחר יותר"
+      }
+    },
+    "users": {
+      "title": "משתמשים",
+      "description": "חיפוש משתמשים ופתיחת בקשה",
+      "searchLabel": "חיפוש משתמש",
+      "searchPlaceholder": "חיפוש לפי שם",
+      "searching": "מחפש...",
+      "empty": "לא נמצאו משתמשים",
+      "incoming_one": "בקשה אחת מחכה לאישורך",
+      "incoming_two": "שתי בקשות מחכות לאישורך",
+      "incoming_other": "{{count}} בקשות מחכות לאישורך",
+      "outgoing_one": "שלחת בקשה אחת",
+      "outgoing_two": "שלחת שתי בקשות",
+      "outgoing_other": "שלחת {{count}} בקשות"
+    },
+    "login": {
+      "title": "התחברות",
+      "subtitle": "היכנס עם מספר תעודת הזהות והסיסמה שלך",
+      "userId": "מספר תעודת זהות",
+      "userIdHint": "9 ספרות",
+      "userIdInvalid": "מספר תעודת זהות הוא 9 ספרות",
+      "password": "סיסמה",
+      "submit": "התחבר",
+      "submitting": "מתחבר...",
+      "signedUp": "נרשמת בהצלחה. עכשיו אפשר להתחבר",
+      "noAccount": "אין לך חשבון?",
+      "toSignup": "להרשמה",
+      "errors": {
+        "invalid": "מספר תעודת הזהות או הסיסמה שגויים",
+        "tooMany": "יותר מדי ניסיונות. נסה שוב בעוד כמה דקות",
+        "unavailable": "השירות לא זמין כרגע. נסה שוב מאוחר יותר"
+      }
+    },
+    "signup": {
+      "title": "הרשמה",
+      "subtitle": "פתח חשבון עם מספר תעודת הזהות שלך",
+      "userId": "מספר תעודת זהות",
+      "userIdHint": "9 ספרות",
+      "userIdInvalid": "מספר תעודת זהות הוא 9 ספרות",
+      "userName": "שם מלא",
+      "password": "סיסמה",
+      "passwordHint": "6–72 תווים: אותיות באנגלית, ספרות וסימנים",
+      "passwordInvalid": "הסיסמה צריכה 6–72 תווים, רק אותיות באנגלית, ספרות וסימנים",
+      "confirmPassword": "אימות סיסמה",
+      "submit": "הירשם",
+      "submitting": "נרשם...",
+      "haveAccount": "כבר יש לך חשבון?",
+      "toLogin": "להתחברות",
+      "errors": {
+        "mismatch": "הסיסמאות לא זהות",
+        "exists": "כבר קיים משתמש עם מספר תעודת הזהות הזה",
+        "invalid": "חלק מהפרטים לא תקינים. בדוק ונסה שוב",
+        "unavailable": "השירות לא זמין כרגע. נסה שוב מאוחר יותר"
+      }
+    }
+  },
+  "language": {
+    "switch": "English"
+  }
+}
