@@ -5,7 +5,7 @@ import { useT } from "next-i18next/client";
 import { Button } from "@/components/Button/Button";
 import { TextField } from "@/components/TextField/TextField";
 import { login, type LoginState } from "./actions";
-import styles from "./LoginForm.module.scss";
+import styles from "@/components/AuthCard/AuthForm.module.scss";
 import { publicConfig } from "@/config/publicConfig";
 
 const initialState: LoginState = { userId: "" };

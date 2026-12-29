@@ -1,29 +1,25 @@
-import { Brand } from "@/components/Brand/Brand";
-import { Card } from "@/components/Card/Card";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher/LanguageSwitcher";
+import Link from "next/link";
+import { AuthCard } from "@/components/AuthCard/AuthCard";
 import { getT } from "@/i18n/server";
 import { LoginForm } from "./LoginForm";
-import styles from "./page.module.scss";
+import { loadLoginSearchParams } from "./searchParams";
 
-const LoginPage = async () => {
-    const { t } = await getT();
+const LoginPage = async ({ searchParams }: PageProps<"/login">) => {
+    const [{ t }, { signedUp }] = await Promise.all([getT(), loadLoginSearchParams(searchParams)]);
 
     return (
-        <main className={styles.page}>
-            <div className={styles.corner}>
-                <LanguageSwitcher />
-            </div>
-            <div className={styles.panel}>
-                <Card>
-                    <div className={styles.header}>
-                        <Brand />
-                        <h1 className={styles.title}>{t("pages.login.title")}</h1>
-                        <p className={styles.subtitle}>{t("pages.login.subtitle")}</p>
-                    </div>
-                    <LoginForm />
-                </Card>
-            </div>
-        </main>
+        <AuthCard
+            title={t("pages.login.title")}
+            subtitle={t("pages.login.subtitle")}
+            notice={signedUp ? t("pages.login.signedUp") : undefined}
+            footer={
+                <>
+                    {t("pages.login.noAccount")} <Link href="/signup">{t("pages.login.toSignup")}</Link>
+                </>
+            }
+        >
+            <LoginForm />
+        </AuthCard>
     );
 };
 

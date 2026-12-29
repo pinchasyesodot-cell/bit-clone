@@ -128,9 +128,34 @@
       "password": "Password",
       "submit": "Sign in",
       "submitting": "Signing in...",
+      "signedUp": "You're signed up. Sign in to continue",
+      "noAccount": "No account yet?",
+      "toSignup": "Sign up",
       "errors": {
         "invalid": "Wrong ID number or password",
         "tooMany": "Too many attempts. Try again in a few minutes",
+        "unavailable": "The service is unavailable. Try again later"
+      }
+    },
+    "signup": {
+      "title": "Sign up",
+      "subtitle": "Open an account with your ID number",
+      "userId": "ID number",
+      "userIdHint": "9 digits",
+      "userIdInvalid": "An ID number is 9 digits",
+      "userName": "Full name",
+      "password": "Password",
+      "passwordHint": "6–72 characters: English letters, digits and symbols",
+      "passwordInvalid": "A password is 6–72 characters, English letters, digits and symbols only",
+      "confirmPassword": "Confirm password",
+      "submit": "Sign up",
+      "submitting": "Signing up...",
+      "haveAccount": "Already have an account?",
+      "toLogin": "Sign in",
+      "errors": {
+        "mismatch": "The passwords don't match",
+        "exists": "There is already a user with this ID number",
+        "invalid": "Some details are not valid. Check them and try again",
         "unavailable": "The service is unavailable. Try again later"
       }
     }
