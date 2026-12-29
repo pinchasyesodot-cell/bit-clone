@@ -7,6 +7,9 @@ import { debounce, useQueryState } from "nuqs";
 import { usersSearchParams } from "./searchParams";
 import styles from "./SearchBox.module.scss";
 
+// How long typing has to pause before the search runs, so the server isn't asked on every key.
+const SEARCH_DEBOUNCE_MS = 300;
+
 export const SearchBox = () => {
     const { t } = useT();
     const [isPending, startTransition] = useTransition();
@@ -16,7 +19,7 @@ export const SearchBox = () => {
             // Re-render the server page with the new search...
             shallow: false,
             // ...300ms after the last key, not on every key.
-            limitUrlUpdates: debounce(300),
+            limitUrlUpdates: debounce(SEARCH_DEBOUNCE_MS),
             // isPending is true while the server works on it.
             startTransition,
         })
