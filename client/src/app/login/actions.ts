@@ -42,5 +42,5 @@ export const login = async (_prevState: LoginState, formData: FormData): Promise
     });
 
     // Outside try/catch on purpose: redirect() works by throwing.
-    redirect(config.api.endpoints.myAccount);
+    redirect("/account");
 };
