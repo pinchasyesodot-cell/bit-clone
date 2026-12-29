@@ -1,12 +1,19 @@
 import Link from "next/link";
 import { getMyAccount } from "@/api/account";
-import { getRequestSummary } from "@/api/requests";
+import { getRequestSummary, type RequestSummary } from "@/api/requests";
 import { getSessionUser } from "@/auth/session";
 import { Card } from "@/components/Card/Card";
 import { PageHeader } from "@/components/PageHeader/PageHeader";
 import { getT } from "@/i18n/server";
 import { formatShekels } from "@/utils/money";
 import styles from "./page.module.scss";
+
+// Pending requests in each direction, over everyone I have requests with.
+const countPending = (summary: RequestSummary[]) => ({
+    incoming: summary.reduce((sum, entry) => sum + entry.incomingPending, 0),
+    outgoing: summary.reduce((sum, entry) => sum + entry.outgoingPending, 0),
+});
+
 const AccountPage = async () => {
     // The four calls don't depend on each other, so they run at the same time.
     const [{ t, lng }, user, account, summary] = await Promise.all([
@@ -16,8 +23,7 @@ const AccountPage = async () => {
         getRequestSummary(),
     ]);
 
-    const incoming = summary.reduce((sum, entry) => sum + entry.incomingPending, 0);
-    const outgoing = summary.reduce((sum, entry) => sum + entry.outgoingPending, 0);
+    const { incoming, outgoing } = countPending(summary);
 
     return (
         <>

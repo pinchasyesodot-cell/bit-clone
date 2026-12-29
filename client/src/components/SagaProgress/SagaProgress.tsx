@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CircleCheck, CircleX, LoaderCircle, X } from "lucide-react";
+import { CircleCheck, CircleX, LoaderCircle, type LucideIcon, X } from "lucide-react";
 import { useT } from "next-i18next/client";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { sagaCleared, type SagaStatus } from "@/store/sagaSlice";
@@ -14,12 +14,13 @@ const STEPS: SagaStatus[] = ["PENDING", "PROCESSING", "COMPLETED"];
 const MIN_STEP_MS = 700;
 const HIDE_AFTER_MS = 5000;
 
-const TONE: Record<SagaStatus, string> = {
-    PENDING: styles.working,
-    PROCESSING: styles.working,
-    COMPENSATING: styles.warning,
-    COMPLETED: styles.done,
-    FAILED: styles.failed,
+// How each status looks: its color, its icon, and whether the icon spins while the transfer works.
+const LOOK: Record<SagaStatus, { tone: string; Icon: LucideIcon; spin: boolean }> = {
+    PENDING: { tone: styles.working, Icon: LoaderCircle, spin: true },
+    PROCESSING: { tone: styles.working, Icon: LoaderCircle, spin: true },
+    COMPENSATING: { tone: styles.warning, Icon: LoaderCircle, spin: true },
+    COMPLETED: { tone: styles.done, Icon: CircleCheck, spin: false },
+    FAILED: { tone: styles.failed, Icon: CircleX, spin: false },
 };
 
 export const SagaProgress = () => {
@@ -61,16 +62,11 @@ const SagaBanner = () => {
     }, [finished, dispatch]);
 
     if (!shown) return null;
+    const { tone, Icon, spin } = LOOK[shown];
 
     return (
-        <div className={`${styles.banner} ${TONE[shown]}`}>
-            {shown === "COMPLETED" ? (
-                <CircleCheck size="1.375rem" aria-hidden="true" />
-            ) : shown === "FAILED" ? (
-                <CircleX size="1.375rem" aria-hidden="true" />
-            ) : (
-                <LoaderCircle size="1.375rem" aria-hidden="true" className={styles.spin} />
-            )}
+        <div className={`${styles.banner} ${tone}`}>
+            <Icon size="1.375rem" aria-hidden="true" className={spin ? styles.spin : undefined} />
             <div className={styles.text}>
                 {!failed && <p className={styles.step}>{t("saga.step", { step: shownSteps, total: STEPS.length })}</p>}
                 <p>{t(`saga.status.${shown}`)}</p>

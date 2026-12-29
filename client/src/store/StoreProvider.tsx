@@ -1,6 +1,6 @@
 "use client";
 
-import { JSX, useEffect, useState } from "react";
+import { type JSX, useEffect, useState } from "react";
 import { Provider } from "react-redux";
 import { balanceLoaded } from "./accountSlice";
 import { makeStore } from "./store";

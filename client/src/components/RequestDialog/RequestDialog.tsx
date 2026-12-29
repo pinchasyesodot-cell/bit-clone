@@ -21,6 +21,8 @@ export const RequestDialog = ({ user, onClose, onSent }: RequestDialogProps) => 
     const { t } = useT();
     const dialogRef = useRef<HTMLDialogElement>(null);
     const [state, formAction, isPending] = useActionState(createRequest, initialState);
+    // One dialog per user on the page, so the ID includes theirs.
+    const titleId = `request-title-${user.userId}`;
 
     // Runs each time <Activity> shows this dialog, and cleans up when it hides it.
     useEffect(() => {
@@ -34,13 +36,8 @@ export const RequestDialog = ({ user, onClose, onSent }: RequestDialogProps) => 
     }, [state, onSent]);
 
     return (
-        <dialog
-            ref={dialogRef}
-            className={styles.dialog}
-            onClose={onClose}
-            aria-labelledby={`request-title-${user.userId}`}
-        >
-            <h2 id={`request-title-${user.userId}`} className={styles.title}>
+        <dialog ref={dialogRef} className={styles.dialog} onClose={onClose} aria-labelledby={titleId}>
+            <h2 id={titleId} className={styles.title}>
                 {t("requestDialog.title", { name: user.userName })}
             </h2>
             <p className={styles.subtitle}>{user.userId}</p>

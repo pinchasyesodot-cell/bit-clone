@@ -27,14 +27,18 @@ export const Sidebar = ({ user }: { user: SessionUser }) => {
                 <Brand />
             </div>
             <ul className={styles.links}>
-                {LINKS.map(({ href, labelKey, Icon }) => (
-                    <li key={href}>
-                        <Link href={href} aria-current={pathname.startsWith(href) ? "page" : undefined}>
-                            <Icon size="1.25rem" aria-hidden="true" />
-                            <span>{t(labelKey)}</span>
-                        </Link>
-                    </li>
-                ))}
+                {LINKS.map(({ href, labelKey, Icon }) => {
+                    // The link of the page we are on, or of a page under it.
+                    const isCurrent = pathname.startsWith(href);
+                    return (
+                        <li key={href}>
+                            <Link href={href} aria-current={isCurrent ? "page" : undefined}>
+                                <Icon size="1.25rem" aria-hidden="true" />
+                                <span>{t(labelKey)}</span>
+                            </Link>
+                        </li>
+                    );
+                })}
             </ul>
             <div className={styles.footer}>
                 <p className={styles.user}>

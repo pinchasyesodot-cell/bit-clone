@@ -1,4 +1,4 @@
-import { getRequestSummary } from "@/api/requests";
+import { getRequestSummary, type RequestSummary } from "@/api/requests";
 import { searchUsers } from "@/api/users";
 import { Card } from "@/components/Card/Card";
 import { PageHeader } from "@/components/PageHeader/PageHeader";
@@ -9,12 +9,14 @@ import { SearchBox } from "./SearchBox";
 import { loadUsersSearchParams } from "./searchParams";
 import styles from "./page.module.scss";
 
+// userId → pending counts, so each row finds its numbers without a search.
+const pendingByUserId = (summary: RequestSummary[]) => new Map(summary.map((entry) => [entry.userId, entry]));
+
 const UsersPage = async ({ searchParams }: PageProps<"/users">) => {
     const { q } = await loadUsersSearchParams(searchParams);
     const [{ t }, users, summary] = await Promise.all([getT(), searchUsers(q), getRequestSummary()]);
 
-    // userId → pending counts, so each row finds its numbers without a search.
-    const pendingByUser = new Map(summary.map((entry) => [entry.userId, entry]));
+    const pendingByUser = pendingByUserId(summary);
 
     return (
         <>

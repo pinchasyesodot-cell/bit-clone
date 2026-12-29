@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { listRequests, type MoneyRequest } from "@/api/requests";
+import { type Box, listRequests, type RequestPage, type MoneyRequest } from "@/api/requests";
 import { getUsersByIds } from "@/api/users";
 import { getSessionUser } from "@/auth/session";
 import { Card } from "@/components/Card/Card";
@@ -22,6 +22,20 @@ const STATUS_STYLE: Record<MoneyRequest["status"], string> = {
     DECLINED: styles.declined,
 };
 
+//The other side of a request: who sent it to me, or who I sent it to.
+const otherUserId = (request: MoneyRequest, box: Box): string =>
+    box === "incoming" ? request.creatorId : request.targetId;
+
+// userId → name for the other side of every request on the page, in one call.
+const getOtherUserNames = async (requests: MoneyRequest[], box: Box) => {
+    const ids = [...new Set(requests.map((request) => otherUserId(request, box)))];
+    const users = await getUsersByIds(ids);
+    return new Map(users.map((user) => [user.userId, user.userName]));
+};
+
+// At least 1: with no requests there is still one, empty, page.
+const lastPageOf = ({ total, limit }: RequestPage) => Math.max(1, Math.ceil(total / limit));
+
 const RequestsPage = async ({ searchParams }: PageProps<"/requests">) => {
     const params = await loadRequestsSearchParams(searchParams);
     const box = params.box;
@@ -29,13 +43,10 @@ const RequestsPage = async ({ searchParams }: PageProps<"/requests">) => {
 
     const [{ t, lng }, me, requests] = await Promise.all([getT(), getSessionUser(), listRequests(box, page)]);
 
-    // The other side of each request: who sent it to me, or who I sent it to.
-    const otherIds = [
-        ...new Set(requests.items.map((request) => (box === "incoming" ? request.creatorId : request.targetId))),
-    ];
-    const names = new Map((await getUsersByIds(otherIds)).map((user) => [user.userId, user.userName]));
-
-    const lastPage = Math.max(1, Math.ceil(requests.total / requests.limit));
+    const names = await getOtherUserNames(requests.items, box);
+    const lastPage = lastPageOf(requests);
+    const hasPrevious = page > 1;
+    const hasNext = page < lastPage;
     const date = new Intl.DateTimeFormat(lng, { dateStyle: "medium", timeStyle: "short" });
 
     return (
@@ -62,9 +73,12 @@ const RequestsPage = async ({ searchParams }: PageProps<"/requests">) => {
             ) : (
                 <ul className={styles.list}>
                     {requests.items.map((request) => {
-                        const otherId = box === "incoming" ? request.creatorId : request.targetId;
-                        const name = names.get(otherId) ?? t("pages.requests.unknownUser");
+                        const name = names.get(otherUserId(request, box)) ?? t("pages.requests.unknownUser");
                         const iPay = request.payerId === me.userId;
+                        // Money I pay shows as minus, money I get as plus.
+                        const signedAmount = iPay ? -request.amount : request.amount;
+                        // Only the side a request was sent to decides, and only while it waits.
+                        const canDecide = box === "incoming" && request.status === "PENDING";
 
                         return (
                             <li key={request.requestId} className={styles.row}>
@@ -82,14 +96,14 @@ const RequestsPage = async ({ searchParams }: PageProps<"/requests">) => {
 
                                 <div className={styles.side}>
                                     <span className={`${styles.amount} ${iPay ? styles.out : styles.in}`}>
-                                        {formatShekels(iPay ? -request.amount : request.amount, lng, { signed: true })}
+                                        {formatShekels(signedAmount, lng, { signed: true })}
                                     </span>
                                     <span className={`${styles.badge} ${STATUS_STYLE[request.status]}`}>
                                         {t(`pages.requests.status.${request.status}`)}
                                     </span>
                                 </div>
 
-                                {box === "incoming" && request.status === "PENDING" && (
+                                {canDecide && (
                                     <div className={styles.actions}>
                                         <RequestActions requestId={request.requestId} />
                                     </div>
@@ -102,7 +116,7 @@ const RequestsPage = async ({ searchParams }: PageProps<"/requests">) => {
 
             {lastPage > 1 && (
                 <nav aria-label={t("pages.requests.pagingLabel")} className={styles.pager}>
-                    {page > 1 ? (
+                    {hasPrevious ? (
                         <Link href={requestsUrl("/requests", { box, page: page - 1 })}>
                             {t("pages.requests.previous")}
                         </Link>
@@ -110,7 +124,7 @@ const RequestsPage = async ({ searchParams }: PageProps<"/requests">) => {
                         <span />
                     )}
                     <span>{t("pages.requests.pageOf", { page, lastPage })}</span>
-                    {page < lastPage ? (
+                    {hasNext ? (
                         <Link href={requestsUrl("/requests", { box, page: page + 1 })}>{t("pages.requests.next")}</Link>
                     ) : (
                         <span />
